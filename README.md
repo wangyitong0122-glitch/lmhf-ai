@@ -5,7 +5,7 @@
 ## 项目文件
 
 - `public/index.html`：完整网页，包含页面结构、CSS 样式和 JavaScript 交互。
-- `public/assets/lmhf-logo.png`：从用户提供的 logo 原图裁出的圆形图片。
+- `public/assets/logo.jpg`：使用 GitHub 仓库中上传的原始 Logo 图片（JPEG 格式，保持原始图像比例）。
 - `wrangler.jsonc`：Cloudflare Workers 静态资源部署配置。Worker 名称为 `lmhf-family-finance-export-20261213`，与现有 `app1` Worker 分开。
 - `package.json`：本地开发和部署命令，以及 Wrangler 开发依赖。
 

@@ -81,7 +81,7 @@
       <!-- Brand Logo -->
       <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('risk')">
         <div class="w-10 h-10 rounded-full overflow-hidden shadow border border-slate-700">
-          <img src="assets/logo.jpg" class="w-full h-full object-cover" alt="LMHF 原始伞形数字雨标志" />
+          <img src="assets/logo.png" class="w-full h-full object-contain" alt="LMHF 原始伞形数字雨标志" />
         </div>
         <div>
           <div class="font-extrabold text-base tracking-tight text-slate-900 leading-none">LMHF AI</div>
@@ -1645,8 +1645,8 @@
     `;
     document.head.appendChild(style);
     function mountScreen(id, html) { let el=document.getElementById(id); if(!el){el=document.createElement('div');el.id=id;el.className='lmhf-screen';document.body.appendChild(el);} el.innerHTML=html; return el; }
-    mountScreen('lmhf-welcome', `<div class="lmhf-shell lmhf-card"><div style="display:flex;align-items:center;gap:12px"><div id="lmhf-home-logo" style="width:50px;height:50px;border-radius:50%;overflow:hidden"></div><div><b style="font-size:21px;color:#0f172a">LMHF AI</b><div class="lmhf-note">Life · Money · Health · Future</div></div></div><div style="padding:34px 0 26px"><h1>让家庭财务规划，<br>从看清全貌开始。</h1><p style="font-size:17px;color:#475569;max-width:620px;line-height:1.8">结合家庭现金流、风险承受能力与生活目标，整理资产配置思路并持续跟踪。</p></div><div class="lmhf-grid"><button class="lmhf-btn lmhf-primary" onclick="lmhfOpenProfile()">开始家庭财务测评</button><button class="lmhf-btn lmhf-secondary" onclick="lmhfOpenProducts()">直接录入现有理财产品</button></div><p class="lmhf-note" style="margin-top:18px">演示版：信息保存在当前浏览器中。市场行情、收益和 AI 问答为示意内容，接入数据服务后方可提供实时更新。</p></div>`);
-    const homeLogo=document.getElementById('lmhf-home-logo');if(homeLogo){const image=document.querySelector('header img[alt^="LMHF"]').cloneNode(true);image.setAttribute('style','width:50px;height:50px;object-fit:cover;border-radius:50%');homeLogo.appendChild(image);}
+    mountScreen('lmhf-welcome', `<div class="lmhf-shell lmhf-card"><div style="display:flex;align-items:center;gap:12px"><div id="lmhf-home-logo" style="width:50px;height:50px;display:flex;align-items:center;justify-content:center;flex-shrink:0"></div><div><b style="font-size:21px;color:#0f172a">LMHF AI</b><div class="lmhf-note">Life · Money · Health · Future</div></div></div><div style="padding:34px 0 26px"><h1>让家庭财务规划，<br>从看清全貌开始。</h1><p style="font-size:17px;color:#475569;max-width:620px;line-height:1.8">结合家庭现金流、风险承受能力与生活目标，整理资产配置思路并持续跟踪。</p></div><div class="lmhf-grid"><button class="lmhf-btn lmhf-primary" onclick="lmhfOpenProfile()">开始家庭财务测评</button><button class="lmhf-btn lmhf-secondary" onclick="lmhfOpenProducts()">直接录入现有理财产品</button></div><p class="lmhf-note" style="margin-top:18px">演示版：信息保存在当前浏览器中。市场行情、收益和 AI 问答为示意内容，接入数据服务后方可提供实时更新。</p></div>`);
+    const homeLogo=document.getElementById('lmhf-home-logo');if(homeLogo){const image=document.querySelector('header img[alt^="LMHF"]').cloneNode(true);image.setAttribute('style','width:50px;height:50px;object-fit:contain');homeLogo.appendChild(image);}
     const field=(id,label,type='number',placeholder='请输入大约金额')=>`<div class="lmhf-field"><label for="${id}">${label}</label><input id="${id}" type="${type}" ${type==='number'?'min="0" step="1000"':''} placeholder="${placeholder}"></div>`;
     mountScreen('lmhf-profile-screen', `<div class="lmhf-shell lmhf-card"><div class="lmhf-chip">第一步 · 家庭概况</div><h2 style="margin:14px 0 6px">填写家庭财务信息</h2><p class="lmhf-note">金额可填估算值；不想填写的项目可以留空。数据仅保存在本设备浏览器。</p><div class="lmhf-grid" style="margin-top:18px">
       ${field('pf-nick','昵称','text','怎么称呼您')}${field('pf-invest','现有投资（元）')}${field('pf-property','不动产估值（元）')}${field('pf-liquid','可流动资金（元）')}${field('pf-debt','贷款及其他负债（元）')}${field('pf-reserve','应急备用金（元）')}

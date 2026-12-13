@@ -1,0 +1,13 @@
+{
+  "name": "lmhf-family-finance-export",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LMHF AI family finance planning static site for Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.148.0"
+  }
+}

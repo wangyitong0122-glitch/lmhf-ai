@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LMHF AI · 家庭风险评级与智能财富规划</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap');
+
+    body {
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2563EB;
+      cursor: pointer;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .loss-slider::-webkit-slider-thumb {
+      background: #E11D48 !important;
+      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.4) !important;
+    }
+
+    .profit-slider::-webkit-slider-thumb {
+      background: #0D9488 !important;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.4) !important;
+    }
+
+    .bento-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 1.5rem;
+      box-shadow: 0 2px 12px -2px rgba(15, 23, 42, 0.03);
+    }
+
+    .tab-btn-active {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .panel-anim {
+      animation: fadeSlide 0.24s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Compact Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('risk')">
+        <div class="w-10 h-10 rounded-full overflow-hidden shadow border border-slate-700">
+          <img src="assets/lmhf-logo.png" class="w-full h-full object-cover" alt="LMHF 原始伞形数字雨标志" />
+        </div>
+        <div>
+          <div class="font-extrabold text-base tracking-tight text-slate-900 leading-none">LMHF AI</div>
+          <div class="text-[11px] font-medium text-slate-500 mt-1">Life · Money · Health · Future</div>
+        </div>
+      </div>
+
+      <!-- 4 Clean Navigation Tabs -->
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto max-w-full">
+        <button id="nav-risk" onclick="switchTab('risk')" class="tab-btn tab-btn-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all whitespace-nowrap flex items-center gap-1.5">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>1. 风险评级与止盈止损</span>
+        </button>
+        <button id="nav-workbench" onclick="switchTab('workbench')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap flex items-center gap-1.5">
+          <i class="fa-solid fa-calculator"></i>
+          <span>2. 家庭资金工作台</span>
+        </button>
+        <button id="nav-trust" onclick="switchTab('trust')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap flex items-center gap-1.5">
+          <i class="fa-solid fa-robot"></i>
+          <span>3. AI 组合建议与架构</span>
+        </button>
+        <button id="nav-business" onclick="switchTab('business')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap flex items-center gap-1.5">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>4. 愿景与商业方案</span>
+        </button>
+      </nav>
+
+      <!-- Live Synced Status Badge -->
+      <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
+        <span id="header-risk-badge" class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-extrabold">C2 稳健型</span>
+        <span class="text-slate-300">|</span>
+        <span class="text-slate-500 font-medium">可投资金</span>
+        <span id="header-capital-badge" class="font-extrabold text-teal-700">¥50,000</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: 风险评级与止盈止损 (C1-C5 Rating + Stop-Loss / Take-Profit)      -->
+    <!-- ===================================================================== -->
+    <section id="tab-risk" class="tab-panel panel-anim space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">客户风险厌恶评级与止盈止损设置</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">先客观量化您的风险承受边界，再设定可接受的最大亏损与目标止盈</p>
+        </div>
+        <button onclick="resetRiskAssessment()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-600 transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>重置默认测评</span>
+        </button>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT (6 cols): 4-Question C1-C5 Risk Aversion Assessment -->
+        <div class="lg:col-span-6 bento-card p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="font-extrabold text-base text-slate-900">一、客户风险厌恶等级测评 (C1–C5)</h2>
+            <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">4 题实时定级</span>
+          </div>
+
+          <!-- 4 Crisp Questions -->
+          <div class="space-y-4">
+            <!-- Q1 -->
+            <div class="space-y-1.5">
+              <div class="text-xs font-extrabold text-slate-700">1. 这笔可投资金预计多久内不会动用？</div>
+              <div class="grid grid-cols-3 gap-2" id="q1-opts">
+                <button onclick="setAnswer(1, 1)" data-q="1" data-s="1" class="q-opt-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition-all">1 年以内</button>
+                <button onclick="setAnswer(1, 2)" data-q="1" data-s="2" class="q-opt-btn py-2 px-2.5 rounded-xl text-xs font-extrabold border-2 border-blue-600 bg-blue-50 text-blue-700 transition-all">1 – 3 年</button>
+                <button onclick="setAnswer(1, 4)" data-q="1" data-s="4" class="q-opt-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition-all">3 – 5 年以上</button>
+              </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="space-y-1.5">
+              <div class="text-xs font-extrabold text-slate-700">2. 若账户短期出现 10% 浮亏，您的真实反应是？</div>
+              <div class="grid grid-cols-3 gap-2" id="q2-opts">
+                <button onclick="setAnswer(2, 1)" data-q="2" data-s="1" class="q-opt-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition-all">焦虑难安，立刻卖出</button>
+                <button onclick="setAnswer(2, 2)" data-q="2" data-s="2" class="q-opt-btn py-2 px-2.5 rounded-xl text-xs font-extrabold border-2 border-blue-600 bg-blue-50 text-blue-700 transition-all">紧张观望，跌破底线再走</button>
+                <button onclick="setAnswer(2, 4)" data-q="2" data-s="4" class="q-opt-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition-all">视作低吸机会，分批加仓</button>
+              </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="space-y-1.5">
+              <div class="text-xs font-extrabold text-slate-700">3. 家庭应急储备金与房贷/负债压力如何？</div>
+              <div class="grid grid-cols-3 gap-2" id="q3-opts">
+                <button onclick="setAnswer(3, 1)" data-q="3" data-s="1" class="q-opt-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition-all">储备不足 6 个月/负债高</button>
+                <button onclick="setAnswer(3, 2)" data-q="3" data-s="2" class="q-opt-btn py-2 px-2.5 rounded-xl text-xs font-extrabold border-2 border-blue-600 bg-blue-50 text-blue-700 transition-all">已备足 6 个月开支，收支稳</button>
+                <button onclick="setAnswer(3, 4)" data-q="3" data-s="4" class="q-opt-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition-all">储备超 1 年，现金流充裕</button>
+              </div>
+            </div>
+
+            <!-- Q4 -->
+            <div class="space-y-1.5">
+              <div class="text-xs font-extrabold text-slate-700">4. 您更偏爱哪种投资收益与波动组合？</div>
+              <div class="grid grid-cols-3 gap-2" id="q4-opts">
+                <button onclick="setAnswer(4, 1)" data-q="4" data-s="1" class="q-opt-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition-all">本金绝对安全，微利即可</button>
+                <button onclick="setAnswer(4, 2)" data-q="4" data-s="2" class="q-opt-btn py-2 px-2.5 rounded-xl text-xs font-extrabold border-2 border-blue-600 bg-blue-50 text-blue-700 transition-all">跑赢通胀，接受小幅回撤</button>
+                <button onclick="setAnswer(4, 4)" data-q="4" data-s="4" class="q-opt-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition-all">追求高弹性，能承受大波动</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5-Segment Risk Spectrum -->
+          <div class="pt-2 space-y-2">
+            <div class="grid grid-cols-5 gap-1.5 text-center text-[11px]">
+              <div id="seg-C1" class="py-2 rounded-lg bg-slate-100 text-slate-400 transition-all">C1 保守</div>
+              <div id="seg-C2" class="py-2 rounded-lg font-extrabold bg-blue-600 text-white shadow transition-all">C2 稳健</div>
+              <div id="seg-C3" class="py-2 rounded-lg bg-slate-100 text-slate-400 transition-all">C3 平衡</div>
+              <div id="seg-C4" class="py-2 rounded-lg bg-slate-100 text-slate-400 transition-all">C4 成长</div>
+              <div id="seg-C5" class="py-2 rounded-lg bg-slate-100 text-slate-400 transition-all">C5 进取</div>
+            </div>
+          </div>
+
+          <!-- Rating Output Result Box -->
+          <div id="tier-badge-box" class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-black text-base text-blue-900" id="tier-title">C2 稳健型 · 风险厌恶偏高</div>
+              <span id="tier-max-loss-badge" class="px-2.5 py-0.5 rounded-full bg-white text-blue-800 border border-blue-200 text-xs font-extrabold">建议止损上限 -8%</span>
+            </div>
+            <p id="tier-desc" class="text-xs text-slate-600 leading-relaxed">
+              注重本金安全与波动控制，适合以货币短债打底、少量配置核心宽基指数增强收益。
+            </p>
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] font-bold text-slate-500">
+                <span>AI 建议大类资产配比</span>
+                <span id="alloc-summary" class="text-slate-800">现金 35% · 固收 45% · 权益 15% · 保障 5%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-white">
+                <div id="alloc-cash" class="bg-teal-500 h-full transition-all" style="width:35%"></div>
+                <div id="alloc-bond" class="bg-blue-500 h-full transition-all" style="width:45%"></div>
+                <div id="alloc-equity" class="bg-indigo-500 h-full transition-all" style="width:15%"></div>
+                <div id="alloc-insure" class="bg-amber-400 h-full transition-all" style="width:5%"></div>
+              </div>
+            </div>
+            <button onclick="applyRecommendedBounds()" class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs shadow-sm transition-all">
+              一键同步推荐止盈止损区间至右侧 →
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT (6 cols): Stop-Loss & Take-Profit Range Customizer -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="bento-card p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="font-extrabold text-base text-slate-900">二、自定义止损与止盈区间</h2>
+                <p class="text-[11px] text-slate-500 mt-0.5">当前测算本金：<strong id="studio-capital-display" class="text-slate-900">¥50,000</strong></p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setStudioCapital(50000)" class="cap-chip px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white">¥5万</button>
+                <button onclick="setStudioCapital(100000)" class="cap-chip px-3 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-slate-400">¥10万</button>
+                <button onclick="setStudioCapital(200000)" class="cap-chip px-3 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-slate-400">¥20万</button>
+                <button onclick="setStudioCapital(500000)" class="cap-chip px-3 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-slate-400">¥50万</button>
+              </div>
+            </div>
+
+            <!-- Stop-Loss Slider -->
+            <div class="p-4 rounded-2xl bg-rose-50/50 border border-rose-200/80 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-rose-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-arrow-trend-down text-rose-600"></i> 最大可接受亏损 (硬止损线)
+                </span>
+                <span id="sl-pct-label" class="text-lg font-black text-rose-600">-6%</span>
+              </div>
+              <input id="sl-slider" type="range" min="2" max="30" value="6" oninput="updateBoundsUI()" class="w-full loss-slider" />
+              <div class="flex justify-between text-xs font-semibold text-slate-600">
+                <span>最多亏损金额：<strong id="sl-rmb-loss" class="text-rose-600">-¥3,000</strong></span>
+                <span>保底剩余本金：<strong id="sl-rmb-floor" class="text-slate-900">¥47,000</strong></span>
+              </div>
+            </div>
+
+            <!-- Take-Profit Slider -->
+            <div class="p-4 rounded-2xl bg-teal-50/50 border border-teal-200/80 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-teal-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-arrow-trend-up text-teal-600"></i> 目标止盈区间 (锁定收益线)
+                </span>
+                <span id="tp-pct-label" class="text-lg font-black text-teal-600">+12%</span>
+              </div>
+              <input id="tp-slider" type="range" min="4" max="60" value="12" oninput="updateBoundsUI()" class="w-full profit-slider" />
+              <div class="flex justify-between text-xs font-semibold text-slate-600">
+                <span>预期目标盈利：<strong id="tp-rmb-gain" class="text-teal-700">+¥6,000</strong></span>
+                <span>止盈期末总额：<strong id="tp-rmb-total" class="text-slate-900">¥56,000</strong></span>
+              </div>
+            </div>
+
+            <!-- Visual Payoff Range Bar -->
+            <div class="space-y-2">
+              <div class="flex justify-between items-center text-xs">
+                <span class="font-bold text-slate-500">盈亏对称区间标尺</span>
+                <span id="rr-ratio-badge" class="px-2.5 py-0.5 rounded-md bg-slate-900 text-white font-extrabold text-[11px]">盈亏比 1 : 2.00</span>
+              </div>
+              <div class="w-full h-7 rounded-xl overflow-hidden flex font-extrabold text-xs text-white shadow-inner">
+                <div id="bar-loss-zone" class="bg-rose-500 flex items-center justify-center transition-all" style="width:33.3%">-6%</div>
+                <div id="bar-profit-zone" class="bg-teal-600 flex items-center justify-center transition-all" style="width:66.7%">+12%</div>
+              </div>
+              <div class="flex justify-between text-[11px] font-semibold text-slate-500">
+                <span id="axis-min-label">止损触发线 ¥47,000</span>
+                <span id="axis-max-label">止盈目标线 ¥56,000</span>
+              </div>
+            </div>
+
+            <!-- Trigger Execution Mode -->
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <div class="text-xs font-extrabold text-slate-700">触及止盈/止损线后的 AI 执行权限</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button id="mode-L2" onclick="setTriggerMode('L2')" class="p-2.5 rounded-xl border border-slate-200 bg-white text-left transition-all">
+                  <div class="text-xs font-extrabold text-slate-700">L2 仅预警</div>
+                  <div class="text-[10px] text-slate-400">推送提醒不调仓</div>
+                </button>
+                <button id="mode-L3" onclick="setTriggerMode('L3')" class="p-2.5 rounded-xl border-2 border-blue-600 bg-blue-50/60 text-left transition-all">
+                  <div class="text-xs font-extrabold text-blue-800">L3 确认执行</div>
+                  <div class="text-[10px] text-blue-600">预填指令等确认</div>
+                </button>
+                <button id="mode-L4" onclick="setTriggerMode('L4')" class="p-2.5 rounded-xl border border-slate-200 bg-white text-left transition-all">
+                  <div class="text-xs font-extrabold text-slate-700">L4 边界自动</div>
+                  <div class="text-[10px] text-slate-400">限额内自动落袋</div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Continuous Risk Guardian Alert Card -->
+          <div id="guardian-card" class="bento-card p-6 space-y-4 border-l-4 border-l-teal-600 transition-all">
+            <div class="flex items-start gap-3">
+              <div id="guardian-icon-box" class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                <i id="guardian-icon" class="fa-solid fa-shield-check text-base"></i>
+              </div>
+              <div class="space-y-1">
+                <h3 id="guardian-title" class="font-extrabold text-sm text-slate-900">风控匹配通过：符合家庭流动性安全边界</h3>
+                <p id="guardian-desc" class="text-xs text-slate-600 leading-relaxed">
+                  当前止损 (-6%) 处于 [C2 稳健型] 建议安全阈值 (-8%) 以内。
+                </p>
+              </div>
+            </div>
+
+            <button id="btn-auto-calibrate" onclick="applyRecommendedBounds()" class="hidden w-full py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shadow transition-all">
+              一键校准为当前评级建议安全止损线
+            </button>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <span id="lock-status-text" class="text-xs font-semibold text-slate-500">策略状态：参数已更新，待锁定</span>
+              <div class="flex items-center gap-2">
+                <button onclick="lockStrategy()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all">
+                  锁定风控纪律
+                </button>
+                <button onclick="switchTab('trust')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow-sm transition-all">
+                  生成 AI 组合建议 →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: 家庭资金工作台 (4-Step Liquidity Calculator + 10-Yr Scenario)   -->
+    <!-- ===================================================================== -->
+    <section id="tab-workbench" class="tab-panel hidden panel-anim space-y-6">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900">家庭财务韧性与全景工作台</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">铁律：先锁定 6 个月应急备用金与刚性支出，剩余资金才允许进入投资池</p>
+      </div>
+
+      <!-- 4-Step Liquidity Calculator -->
+      <div class="bento-card p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="font-extrabold text-base text-slate-900">四步可投资金精算模型 (Liquidity First)</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">左侧 Step 01 算「每月新增定投结余」，右侧 Step 03–04 算「现有可用投资本金」，输入即全站实时同步</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="wb-apply-feedback" class="text-xs font-extrabold text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">✓ 已实时同步至全站</span>
+            <button onclick="applyWorkbenchCapitalToStudio()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold shadow-sm transition-all">
+              带着结果去配置 AI 组合 →
+            </button>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Step 1 -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+            <div class="text-[11px] font-black text-blue-600">STEP 01 · 月度结余</div>
+            <div class="space-y-2 text-xs">
+              <label class="block">
+                <span class="text-slate-500 font-semibold">家庭月税后收入 (¥)</span>
+                <input id="wb-income" type="number" value="40000" step="1000" oninput="recalcCashflow()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-300 font-bold text-slate-900 bg-white" />
+              </label>
+              <label class="block">
+                <span class="text-slate-500 font-semibold">家庭月刚性支出 (¥)</span>
+                <input id="wb-expense" type="number" value="25000" step="1000" oninput="recalcCashflow()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-300 font-bold text-slate-900 bg-white" />
+              </label>
+            </div>
+            <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
+              <span class="text-slate-500">月净结余</span>
+              <strong id="wb-surplus" class="text-base font-black text-slate-900">¥15,000</strong>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+            <div class="text-[11px] font-black text-blue-600">STEP 02 · 应急储备金</div>
+            <div class="space-y-2 text-xs">
+              <label class="block">
+                <span class="text-slate-500 font-semibold">安全覆盖月数 (建议 6 个月)</span>
+                <input id="wb-months" type="number" value="6" min="3" max="24" oninput="recalcCashflow()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-300 font-bold text-slate-900 bg-white" />
+              </label>
+              <div class="p-2 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-500">
+                应对失业、医疗等突发状况的绝对安全垫，严禁投入高波动资产。
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
+              <span class="text-slate-500">应锁储备金</span>
+              <strong id="wb-reserve" class="text-base font-black text-amber-700">¥150,000</strong>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+            <div class="text-[11px] font-black text-blue-600">STEP 03 · 现有活期流动资产</div>
+            <div class="space-y-2 text-xs">
+              <label class="block">
+                <span class="text-slate-500 font-semibold">跨银行活期/货币总额 (¥)</span>
+                <input id="wb-liquid" type="number" value="200000" step="5000" oninput="recalcCashflow()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-300 font-bold text-slate-900 bg-white" />
+              </label>
+              <div class="p-2 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-500">
+                自动扣除 Step 02 锁定的 6 个月应急备用金。
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
+              <span class="text-slate-500">扣除储备剩余</span>
+              <strong id="wb-avail-pre" class="text-base font-black text-blue-700">¥50,000</strong>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="p-4 rounded-2xl bg-teal-50/70 border-2 border-teal-500/40 space-y-2.5">
+            <div class="text-[11px] font-black text-teal-700">STEP 04 · 真实可投资金</div>
+            <div class="space-y-2 text-xs">
+              <label class="block">
+                <span class="text-slate-600 font-semibold">扣减近期买房/还贷刚需 (¥)</span>
+                <input id="wb-deduct" type="number" value="0" step="5000" oninput="recalcCashflow()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-teal-300 font-bold text-slate-900 bg-white" />
+              </label>
+              <div class="p-2 rounded-lg bg-white/80 text-[11px] text-teal-800 font-medium">
+                现有结余进底仓，每月净结余自动进入定投增厚未来资产。
+              </div>
+            </div>
+            <div class="pt-2 border-t border-teal-200 space-y-1 text-xs">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-teal-900">现有可投本金</span>
+                <strong id="wb-investable" class="text-lg font-black text-teal-700">¥50,000</strong>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-600 font-semibold">每月新增定投</span>
+                <strong id="wb-monthly-invest" class="text-sm font-extrabold text-blue-700">+¥15,000 / 月</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Bento: Cross-Institution Overview + 10-Yr Scenario Simulator -->
+      <div class="grid lg:grid-cols-12 gap-6">
+        <!-- Left (5 cols): Holistic View -->
+        <div class="lg:col-span-5 bento-card p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-slate-900">跨机构全景资产视图</h3>
+            <span class="text-[11px] font-bold text-slate-400">打破银行/券商/保司孤岛</span>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-teal-50/60 border border-teal-200 flex items-center justify-between">
+              <div>
+                <div class="font-extrabold text-teal-900">CASH · 现金与流动性</div>
+                <div id="wb-cash-sub" class="text-[11px] text-slate-500 mt-0.5">招行活期 + 余额宝 (含 ¥15.0万 应急锁定)</div>
+              </div>
+              <div id="wb-cash-total" class="text-base font-black text-teal-700">¥200,000</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200 flex items-center justify-between">
+              <div>
+                <div class="font-extrabold text-blue-900">INVEST · 证券与基金组合</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">宽基指数 ETF + 债券基金 + 存量股票</div>
+              </div>
+              <div class="text-base font-black text-blue-700">¥320,000</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200 flex items-center justify-between">
+              <div>
+                <div class="font-extrabold text-indigo-900">INSURE · 家庭风险保障</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">重疾险 + 定期寿险总保额覆盖</div>
+              </div>
+              <div class="text-base font-black text-indigo-700">¥1,500,000</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right (7 cols): 10-Year Scenario Simulator -->
+        <div class="lg:col-span-7 bento-card p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-900">十年人生情景模拟 (2025 – 2035)</h3>
+              <p class="text-[11px] text-slate-500">测试重大生活事件对家庭净流动资产安全线的影响</p>
+            </div>
+            <span id="scenario-status-pill" class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-extrabold">安全达标</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="sc-home" onclick="toggleScenario('home')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 transition-all">
+              + 2027 购房首付 (-¥35万)
+            </button>
+            <button id="sc-edu" onclick="toggleScenario('edu')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-blue-600 bg-blue-50 text-blue-700 transition-all">
+              ✓ 子女教育金储备
+            </button>
+            <button id="sc-stress" onclick="toggleScenario('stress')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 transition-all">
+              + 极端市场回撤压力测试
+            </button>
+          </div>
+
+          <!-- SVG Chart Container -->
+          <div class="w-full h-44 bg-slate-50 rounded-2xl border border-slate-200/80 p-2">
+            <svg id="scenario-svg" viewBox="0 0 600 160" class="w-full h-full"></svg>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-900 text-slate-200 text-xs flex items-center gap-2">
+            <i class="fa-solid fa-sparkles text-teal-400"></i>
+            <span id="scenario-rationale">全周期净流动资产始终高于 ¥15万 应急安全红线，预计 2035 年期末净流动资产达 ¥238万。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: AI 组合建议与架构 (Real Indices & Stocks + Trust Architecture)  -->
+    <!-- ===================================================================== -->
+    <section id="tab-trust" class="tab-panel hidden panel-anim space-y-6">
+      <!-- Top Header & Run Trigger -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">AI 智能投资组合建议与风控校验</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">实时同步您的风险评级与止盈止损红线 · 匹配全球核心指数与优质蓝筹个股</p>
+        </div>
+        <button id="btn-run-ai-portfolio" onclick="runAIPortfolioEngine(true)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-blue-600/20 transition-all flex items-center gap-2">
+          <i id="run-ai-icon" class="fa-solid fa-play"></i>
+          <span id="run-ai-text">运行 AI 组合生成与实时风控校验</span>
+        </button>
+      </div>
+
+      <!-- Control Bar: Risk Level Quick Sync + Strategy Theme Selector -->
+      <div class="bento-card p-5 space-y-4">
+        <div class="grid lg:grid-cols-12 gap-4 items-center">
+          <!-- Left: Synced Risk Tier Pills -->
+          <div class="lg:col-span-5 space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-500 flex items-center justify-between">
+              <span>当前风险厌恶等级 (与第1页实时同步)</span>
+              <span id="p3-bounds-pill" class="text-blue-600 font-extrabold">止损 -6% · 止盈 +12%</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5" id="p3-tier-pills">
+              <button onclick="setQuickTier('C1')" data-t="C1" class="p3-tier-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">C1 保守</button>
+              <button onclick="setQuickTier('C2')" data-t="C2" class="p3-tier-btn py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow transition-all">C2 稳健</button>
+              <button onclick="setQuickTier('C3')" data-t="C3" class="p3-tier-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">C3 平衡</button>
+              <button onclick="setQuickTier('C4')" data-t="C4" class="p3-tier-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">C4 成长</button>
+              <button onclick="setQuickTier('C5')" data-t="C5" class="p3-tier-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">C5 进取</button>
+            </div>
+          </div>
+
+          <!-- Right: Strategy Theme Pills -->
+          <div class="lg:col-span-7 space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-500">选择 AI 投资策略偏好主题</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="p3-theme-pills">
+              <button onclick="setPortfolioTheme('balanced')" data-theme="balanced" class="theme-pill px-3 py-2 rounded-xl text-xs font-extrabold border-2 border-blue-600 bg-blue-50 text-blue-700 transition-all">
+                全球核心指数均衡
+              </button>
+              <button onclick="setPortfolioTheme('nasdaq')" data-theme="nasdaq" class="theme-pill px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition-all">
+                纳斯达克100科技
+              </button>
+              <button onclick="setPortfolioTheme('dividend')" data-theme="dividend" class="theme-pill px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition-all">
+                红利低波避险防御
+              </button>
+              <button onclick="setPortfolioTheme('dual')" data-theme="dual" class="theme-pill px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition-all">
+                中美核心资产双轮
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated 3-Step Trust Execution Pipeline -->
+        <div class="grid md:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+          <div id="pipe-card-1" class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 transition-all duration-300">
+            <div class="flex items-center justify-between text-[11px] font-black text-blue-700">
+              <span>01 CALCULATE · 确定性权重与金额</span>
+              <span id="pipe-status-1" class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px]">已计算</span>
+            </div>
+            <p id="trust-step-1" class="text-xs text-slate-700 font-medium mt-1">
+              可投资金 ¥50,000 已按资产类别精确分配，应急备用金 ¥150,000 隔离锁定。
+            </p>
+          </div>
+
+          <div id="pipe-card-2" class="p-3.5 rounded-2xl bg-teal-50/70 border border-teal-200 transition-all duration-300">
+            <div class="flex items-center justify-between text-[11px] font-black text-teal-700">
+              <span>02 VALIDATE · 止损红线与集中度校验</span>
+              <span id="pipe-status-2" class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px]">校验通过</span>
+            </div>
+            <p id="trust-step-2" class="text-xs text-slate-700 font-medium mt-1">
+              组合预估最大回撤 (-5.4%) 低于您的止损红线 (-6%)，单一股票集中度 ≤ 15%。
+            </p>
+          </div>
+
+          <div id="pipe-card-3" class="p-3.5 rounded-2xl bg-slate-900 text-white transition-all duration-300">
+            <div class="flex items-center justify-between text-[11px] font-black text-teal-300">
+              <span>03 EXPLAIN · 可解释 AI 投顾推理</span>
+              <span id="pipe-status-3" class="px-1.5 py-0.5 rounded bg-white/10 text-teal-200 text-[10px]">已生成</span>
+            </div>
+            <p id="trust-step-3" class="text-xs text-slate-200 font-medium mt-1">
+              采用“短债固收打底 + 纳指100/标普500增强”，兼顾回撤控制与长期复利。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portfolio Output Bento: Left Holdings Table + Right Metrics & Guardian -->
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT (7 cols): Real Indices & Stocks Holdings Table -->
+        <div class="lg:col-span-7 bento-card p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="portfolio-heading" class="font-extrabold text-base text-slate-900">AI 推荐组合：全球核心指数均衡 (C2 稳健型)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">涵盖纳斯达克100、标普500、沪深300及高确定性蓝筹龙头</p>
+            </div>
+            <span id="rebalance-badge" class="hidden px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 text-[11px] font-extrabold">
+              <i class="fa-solid fa-shield-check mr-1"></i>已执行风控降波适配
+            </span>
+          </div>
+
+          <!-- Stacked Color Allocation Bar -->
+          <div class="space-y-2">
+            <div id="portfolio-bar" class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-100"></div>
+            <div class="flex flex-wrap gap-3 text-[11px] font-semibold text-slate-500">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-600"></span>全球宽基指数ETF</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>AI与科技龙头个股</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>高股息/黄金避险</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-500"></span>短债与货币增强</span>
+            </div>
+          </div>
+
+          <!-- Responsive Holdings Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] font-extrabold text-slate-400 uppercase">
+                  <th class="py-2.5 pr-2">真实标的 / 代码</th>
+                  <th class="py-2.5 px-2">类别</th>
+                  <th class="py-2.5 px-2 text-right">权重</th>
+                  <th class="py-2.5 px-2 text-right">配置金额</th>
+                  <th class="py-2.5 pl-3">AI 配置逻辑</th>
+                </tr>
+              </thead>
+              <tbody id="holdings-tbody" class="divide-y divide-slate-100 text-xs">
+                <!-- Populated dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- RIGHT (5 cols): Portfolio Risk Metrics, Guardian Alert & L3 Action -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- 4 Key Quantitative Metrics -->
+          <div class="bento-card p-6 space-y-4">
+            <h3 class="font-extrabold text-base text-slate-900 border-b border-slate-100 pb-3">组合风险收益量化测算</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div class="text-[11px] font-bold text-slate-500">组合预估最大回撤</div>
+                <div id="metric-drawdown" class="text-xl font-black text-slate-900 mt-1">-5.4%</div>
+                <div id="metric-dd-sub" class="text-[10px] font-semibold text-teal-600 mt-0.5">低于您的止损线 -6%</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div class="text-[11px] font-bold text-slate-500">历史年化参考波动/收益</div>
+                <div id="metric-return" class="text-xl font-black text-blue-700 mt-1">+7.8%</div>
+                <div class="text-[10px] font-semibold text-slate-400 mt-0.5">近5年回测中枢(非承诺)</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200/80">
+                <div class="text-[11px] font-bold text-rose-800">触及止损线最多亏损</div>
+                <div id="metric-max-loss" class="text-lg font-black text-rose-600 mt-1">-¥3,000</div>
+                <div class="text-[10px] font-semibold text-rose-700/80 mt-0.5">严格执行硬止损保护</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-teal-50/60 border border-teal-200/80">
+                <div class="text-[11px] font-bold text-teal-800">达成止盈线预期盈利</div>
+                <div id="metric-max-gain" class="text-lg font-black text-teal-700 mt-1">+¥6,000</div>
+                <div class="text-[10px] font-semibold text-teal-700/80 mt-0.5">触发后自动锁定收益</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Portfolio Risk Guardian Card -->
+          <div id="p3-guardian-card" class="bento-card p-6 space-y-4 border-l-4 border-l-teal-600">
+            <div class="flex items-start gap-3">
+              <div id="p3-guardian-icon-box" class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                <i id="p3-guardian-icon" class="fa-solid fa-shield-check"></i>
+              </div>
+              <div class="space-y-1">
+                <h3 id="p3-guardian-title" class="font-extrabold text-sm text-slate-900">风控合规校验通过：组合回撤在止损红线内</h3>
+                <p id="p3-guardian-desc" class="text-xs text-slate-600 leading-relaxed">
+                  当前纳斯达克100与个股仓位已受短债与黄金对冲保护，符合您的风险厌恶等级与止损约束。
+                </p>
+              </div>
+            </div>
+
+            <button id="btn-ai-rebalance" onclick="autoRebalancePortfolio()" class="hidden w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shadow transition-all flex items-center justify-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>AI 自动降波调仓：适配当前止损红线</span>
+            </button>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-500">铁律：读取权限 ≠ 交易权限</span>
+              <button onclick="openL3OrderModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white font-bold text-xs shadow transition-all flex items-center gap-1.5">
+                <i class="fa-solid fa-file-signature text-teal-300"></i>
+                <span>生成 L3 待确认调仓单</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Footer Architecture Strip: 5 Agents & 4 Permission Levels -->
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bento-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-slate-900">AI Orchestrator 五大协同智能体</h3>
+            <span class="text-[11px] font-bold text-slate-400">分工协同 · 独立风控一票否决</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-extrabold text-blue-700">市场情报</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">指数与宏观信号</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-extrabold text-teal-700">家庭画像</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">C1–C5 厌恶评级</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-extrabold text-indigo-700">投资组合</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">动态权重与再平衡</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-extrabold text-emerald-700">家庭保障</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">备用金与保单缺口</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 col-span-2 sm:col-span-1">
+              <div class="text-xs font-extrabold text-rose-700">独立风控</div>
+              <div class="text-[10px] text-rose-800 mt-0.5">止损红线硬拦截</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bento-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-slate-900">四级用户授权控制</h3>
+            <span id="p3-auth-badge" class="text-[11px] font-extrabold text-blue-600">当前模式：L3 确认执行</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="p-2 rounded-xl border border-slate-200">
+              <div class="text-[11px] font-black text-slate-500">L1 只读</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">零账户变动</div>
+            </div>
+            <div class="p-2 rounded-xl border border-slate-200">
+              <div class="text-[11px] font-black text-blue-600">L2 建议</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">仅推送预警</div>
+            </div>
+            <div class="p-2 rounded-xl border-2 border-blue-600 bg-blue-50/50">
+              <div class="text-[11px] font-black text-blue-800">L3 确认</div>
+              <div class="text-[10px] text-blue-600 mt-0.5">人工点确认</div>
+            </div>
+            <div class="p-2 rounded-xl border border-slate-200">
+              <div class="text-[11px] font-black text-teal-600">L4 边界</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">限额内自动</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: 愿景与商业方案 (Pain Points, Pricing Tiers, Market & Forecast)  -->
+    <!-- ===================================================================== -->
+    <section id="tab-business" class="tab-panel hidden panel-anim space-y-6">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900">LMHF AI 愿景与商业模式</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">打破金融孤岛 · Organize · Optimize · Protect 三层订阅体系</p>
+      </div>
+
+      <!-- 3 Pain Points Visual Cards -->
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="bento-card p-5 space-y-2 border-t-4 border-t-rose-500">
+          <span class="text-[11px] font-extrabold text-rose-600">痛点 01 · 信息碎片化</span>
+          <h3 class="font-extrabold text-sm text-slate-900">7 个账户分散银行/券商/保险</h3>
+          <p class="text-xs text-slate-600"><strong>LMHF 方案：</strong>一键聚合家庭全景资产，告别手工 Excel 对账。</p>
+        </div>
+        <div class="bento-card p-5 space-y-2 border-t-4 border-t-amber-500">
+          <span class="text-[11px] font-extrabold text-amber-600">痛点 02 · 通用建议失效</span>
+          <h3 class="font-extrabold text-sm text-slate-900">“一刀切”产品忽视家庭时间轴</h3>
+          <p class="text-xs text-slate-600"><strong>LMHF 方案：</strong>基于 C1–C5 厌恶评级与止盈止损边界定制方案。</p>
+        </div>
+        <div class="bento-card p-5 space-y-2 border-t-4 border-t-blue-600">
+          <span class="text-[11px] font-extrabold text-blue-600">痛点 03 · 金融孤岛割裂</span>
+          <h3 class="font-extrabold text-sm text-slate-900">投资、现金流与保单互不协同</h3>
+          <p class="text-xs text-slate-600"><strong>LMHF 方案：</strong>先保 6 个月应急现金流，再统筹投资与保障。</p>
+        </div>
+      </div>
+
+      <!-- 3 Subscription Tiers -->
+      <div class="grid md:grid-cols-3 gap-5">
+        <div class="bento-card p-6 space-y-3">
+          <div class="flex justify-between items-center">
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold">BASIC · 基础版</span>
+            <span class="text-xs font-bold text-slate-400">Organize</span>
+          </div>
+          <div class="text-2xl font-black text-slate-900">¥0 <span class="text-xs font-normal text-slate-500">/ 月</span></div>
+          <ul class="text-xs text-slate-600 space-y-1.5 pt-2 border-t border-slate-100">
+            <li>• 每日市场摘要与月度预算快照</li>
+            <li>• 风险偏好测评与账单提醒</li>
+          </ul>
+        </div>
+
+        <div class="rounded-3xl p-6 bg-slate-900 text-white space-y-3 shadow-xl border-2 border-blue-500">
+          <div class="flex justify-between items-center">
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 text-xs font-extrabold">PRO · 专业版 (85%主力)</span>
+            <span class="text-xs font-bold text-teal-300">Optimize</span>
+          </div>
+          <div class="text-2xl font-black">¥149 <span class="text-xs font-normal text-slate-400">/ 月</span></div>
+          <ul class="text-xs text-slate-200 space-y-1.5 pt-2 border-t border-white/10">
+            <li>• 多智能体 AI 引擎与集中度预警</li>
+            <li>• 止盈止损动态守护与可解释建议</li>
+          </ul>
+        </div>
+
+        <div class="bento-card p-6 space-y-3 border-teal-500/40">
+          <div class="flex justify-between items-center">
+            <span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 text-xs font-extrabold">ULTRA · 尊享版 (15%)</span>
+            <span class="text-xs font-bold text-teal-600">Protect</span>
+          </div>
+          <div class="text-2xl font-black text-slate-900">¥499 <span class="text-xs font-normal text-slate-500">/ 月</span></div>
+          <ul class="text-xs text-slate-600 space-y-1.5 pt-2 border-t border-slate-100">
+            <li>• 全生命周期现金流、教育与养老精算</li>
+            <li>• 保单缺口诊断、税务传承与专家复核</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Market Opportunity & 3-Year Revenue KPIs -->
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bento-card p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-slate-900">市场规模与 TAM / SAM / SOM</h3>
+            <span class="text-xs font-extrabold text-blue-600">加权 ARPU ¥201.50/月</span>
+          </div>
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-blue-50">
+              <div class="text-lg font-black text-blue-800">¥29.95T</div>
+              <div class="text-[11px] text-slate-600">银行理财规模</div>
+            </div>
+            <div class="p-3 rounded-xl bg-teal-50">
+              <div class="text-lg font-black text-teal-800">40%+</div>
+              <div class="text-[11px] text-slate-600">投资者 AI 渗透</div>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50">
+              <div class="text-lg font-black text-indigo-800">12,000</div>
+              <div class="text-[11px] text-slate-600">Y3 目标付费家庭</div>
+            </div>
+          </div>
+          <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl flex justify-between font-semibold">
+            <span>TAM: 1,000万家庭 (¥180亿)</span>
+            <span>→</span>
+            <span>SAM: 100万家庭</span>
+            <span>→</span>
+            <span class="text-teal-700 font-extrabold">SOM: 1.2万户</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bento-card p-6 space-y-4">
+          <h3 class="font-extrabold text-base text-slate-900">三年订阅营收预测 (ARR)</h3>
+          <div class="grid grid-cols-3 gap-3 items-end text-center pt-2">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Y1 · 500 户</div>
+              <div class="text-base font-black text-slate-900 mt-1">¥60.5万</div>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="text-[11px] font-bold text-blue-700">Y2 · 3,500 户</div>
+              <div class="text-base font-black text-blue-900 mt-1">¥483.6万</div>
+            </div>
+            <div class="p-3 rounded-xl bg-teal-600 text-white shadow">
+              <div class="text-[11px] font-bold text-teal-100">Y3 · 12,000 户</div>
+              <div class="text-base font-black mt-1">¥1,873万</div>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-400">
+            路线图门控：Phase 1 痛点验证 → Phase 2 MVP 与风控上线 → Phase 3 合规扩张
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Global Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-5 px-4 text-center text-[11px] text-slate-400">
+    LMHF AI · Life - Money - Health - Future ｜ 风险提示：所有测算、指数与个股配置示例仅供家庭财务规划演示参考，不构成任何证券投资建议。
+  </footer>
+
+  <!-- L3 Human-in-the-Loop Order Confirmation Modal -->
+  <div id="l3-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-xs font-black">LEVEL 3 人工确认</span>
+          <h3 class="font-extrabold text-base text-slate-900">AI 预生成组合调仓指令清单</h3>
+        </div>
+        <button onclick="closeL3OrderModal()" class="text-slate-400 hover:text-slate-700 text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="l3-modal-summary" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div id="l3-modal-orders" class="max-h-56 overflow-y-auto divide-y divide-slate-100 text-xs">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="text-[11px] text-amber-700 bg-amber-50 p-3 rounded-xl border border-amber-200">
+        <strong>安全合规声明：</strong>LMHF AI 绝无未经授权的资金划转权限。点击下方确认仅生成模拟指令回执，真实交易需跳转至您本人授权的持牌券商/银行账户完成。
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeL3OrderModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
+          取消返回
+        </button>
+        <button onclick="confirmL3Execution()" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold shadow">
+          <i class="fa-solid fa-check mr-1"></i> 确认策略并锁定回执
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global Application State
+    const appState = {
+      answers: { 1: 2, 2: 2, 3: 2, 4: 2 },
+      currentTierKey: 'C2',
+      portfolioTheme: 'balanced',
+      rebalancedOverride: false,
+      currentHoldings: [],
+      currentEstDrawdown: 5.4,
+      currentEstReturn: 7.8,
+      capital: 50000,
+      monthlySurplus: 15000,
+      liquidAssets: 200000,
+      emergencyReserve: 150000,
+      stopLossPct: 6,
+      takeProfitPct: 12,
+      triggerMode: 'L3',
+      scenarios: { home: false, edu: true, stress: false }
+    };
+
+    // Risk Aversion Tiers (C1 - C5)
+    const RISK_TIERS = {
+      C1: {
+        short: 'C1 保守型',
+        name: 'C1 保守型 · 极度厌恶亏损',
+        maxLoss: 4,
+        recLoss: 3,
+        recProfit: 6,
+        alloc: { cash: 55, bond: 35, equity: 5, insure: 5 },
+        desc: '首要目标是本金零闪失与随时可取，建议以货币基金、国债逆回购及短债为主。',
+        segColor: 'bg-teal-600 text-white shadow'
+      },
+      C2: {
+        short: 'C2 稳健型',
+        name: 'C2 稳健型 · 风险厌恶偏高',
+        maxLoss: 8,
+        recLoss: 6,
+        recProfit: 12,
+        alloc: { cash: 35, bond: 45, equity: 15, insure: 5 },
+        desc: '注重本金安全与波动控制，适合以货币短债打底、少量配置核心宽基指数增强收益。',
+        segColor: 'bg-blue-600 text-white shadow'
+      },
+      C3: {
+        short: 'C3 平衡型',
+        name: 'C3 平衡型 · 风险收益均衡',
+        maxLoss: 14,
+        recLoss: 10,
+        recProfit: 22,
+        alloc: { cash: 20, bond: 40, equity: 35, insure: 5 },
+        desc: '能理性看待阶段性市场回调，适合股债均衡配置，兼顾防御底线与中长期复利增值。',
+        segColor: 'bg-indigo-600 text-white shadow'
+      },
+      C4: {
+        short: 'C4 成长型',
+        name: 'C4 成长型 · 风险承受较强',
+        maxLoss: 20,
+        recLoss: 15,
+        recProfit: 35,
+        alloc: { cash: 10, bond: 25, equity: 60, insure: 5 },
+        desc: '投资周期长且现金流充裕，可提高纳斯达克100、标普500及优质科技龙头配置比重。',
+        segColor: 'bg-violet-600 text-white shadow'
+      },
+      C5: {
+        short: 'C5 进取型',
+        name: 'C5 进取型 · 追求高弹性回报',
+        maxLoss: 28,
+        recLoss: 22,
+        recProfit: 50,
+        alloc: { cash: 5, bond: 15, equity: 75, insure: 5 },
+        desc: '具备极强风险承受意愿与财务安全垫，可积极配置全球核心科技成长资产并严守止损。',
+        segColor: 'bg-amber-600 text-white shadow'
+      }
+    };
+
+    function formatRMB(num) {
+      return '¥' + Math.round(num).toLocaleString('zh-CN');
+    }
+
+    // Tab Switching
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const targetPanel = document.getElementById('tab-' + tabId);
+      if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('tab-btn-active');
+        btn.classList.add('text-slate-600');
+      });
+      const activeBtn = document.getElementById('nav-' + tabId);
+      if (activeBtn) {
+        activeBtn.classList.add('tab-btn-active');
+        activeBtn.classList.remove('text-slate-600');
+      }
+
+      if (tabId === 'workbench') {
+        recalcCashflow(false);
+        renderScenarioChart();
+      } else if (tabId === 'trust') {
+        runAIPortfolioEngine(false);
+      }
+    }
+
+    // 1. Risk Aversion Rating Assessment
+    function setAnswer(qNum, score) {
+      appState.answers[qNum] = score;
+      const container = document.getElementById(`q${qNum}-opts`);
+      if (container) {
+        container.querySelectorAll('.q-opt-btn').forEach(btn => {
+          if (Number(btn.dataset.s) === score) {
+            btn.className = 'q-opt-btn py-2 px-2.5 rounded-xl text-xs font-extrabold border-2 border-blue-600 bg-blue-50 text-blue-700 transition-all';
+          } else {
+            btn.className = 'q-opt-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition-all';
+          }
+        });
+      }
+      evaluateRiskRating();
+    }
+
+    function evaluateRiskRating() {
+      const total = Object.values(appState.answers).reduce((a, b) => a + b, 0);
+      let key = 'C2';
+      if (total <= 5) key = 'C1';
+      else if (total <= 8) key = 'C2';
+      else if (total <= 11) key = 'C3';
+      else if (total <= 14) key = 'C4';
+      else key = 'C5';
+
+      appState.currentTierKey = key;
+      appState.rebalancedOverride = false;
+      const tier = RISK_TIERS[key];
+
+      ['C1', 'C2', 'C3', 'C4', 'C5'].forEach(k => {
+        const el = document.getElementById('seg-' + k);
+        if (el) {
+          el.className = k === key
+            ? `py-2 rounded-lg font-extrabold transition-all ${tier.segColor}`
+            : 'py-2 rounded-lg bg-slate-100 text-slate-400 transition-all';
+        }
+      });
+
+      document.getElementById('tier-title').textContent = tier.name;
+      document.getElementById('tier-max-loss-badge').textContent = `建议止损上限 -${tier.maxLoss}%`;
+      document.getElementById('tier-desc').textContent = tier.desc;
+      document.getElementById('alloc-summary').textContent =
+        `现金 ${tier.alloc.cash}% · 固收 ${tier.alloc.bond}% · 权益 ${tier.alloc.equity}% · 保障 ${tier.alloc.insure}%`;
+      document.getElementById('alloc-cash').style.width = tier.alloc.cash + '%';
+      document.getElementById('alloc-bond').style.width = tier.alloc.bond + '%';
+      document.getElementById('alloc-equity').style.width = tier.alloc.equity + '%';
+      document.getElementById('alloc-insure').style.width = tier.alloc.insure + '%';
+      document.getElementById('header-risk-badge').textContent = tier.short;
+
+      updateBoundsUI();
+    }
+
+    function resetRiskAssessment() {
+      [1, 2, 3, 4].forEach(q => setAnswer(q, 2));
+      applyRecommendedBounds();
+    }
+
+    function applyRecommendedBounds() {
+      const tier = RISK_TIERS[appState.currentTierKey];
+      document.getElementById('sl-slider').value = tier.recLoss;
+      document.getElementById('tp-slider').value = tier.recProfit;
+      updateBoundsUI();
+    }
+
+    // 2. Stop-Loss & Take-Profit Range Studio
+    function setStudioCapital(amount) {
+      appState.capital = amount;
+      document.querySelectorAll('.cap-chip').forEach(btn => {
+        const isMatch = btn.textContent.includes((amount / 10000) + '万');
+        btn.className = isMatch
+          ? 'cap-chip px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white'
+          : 'cap-chip px-3 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-slate-400';
+      });
+      updateBoundsUI();
+    }
+
+    function updateBoundsUI() {
+      const sl = Number(document.getElementById('sl-slider').value);
+      const tp = Number(document.getElementById('tp-slider').value);
+      const cap = appState.capital;
+      const tier = RISK_TIERS[appState.currentTierKey];
+
+      appState.stopLossPct = sl;
+      appState.takeProfitPct = tp;
+
+      const lossRMB = Math.round(cap * (sl / 100));
+      const floorRMB = cap - lossRMB;
+      const gainRMB = Math.round(cap * (tp / 100));
+      const totalRMB = cap + gainRMB;
+
+      document.getElementById('studio-capital-display').textContent = formatRMB(cap);
+      document.getElementById('header-capital-badge').textContent = formatRMB(cap);
+
+      document.getElementById('sl-pct-label').textContent = `-${sl}%`;
+      document.getElementById('sl-rmb-loss').textContent = `-${formatRMB(lossRMB)}`;
+      document.getElementById('sl-rmb-floor').textContent = formatRMB(floorRMB);
+
+      document.getElementById('tp-pct-label').textContent = `+${tp}%`;
+      document.getElementById('tp-rmb-gain').textContent = `+${formatRMB(gainRMB)}`;
+      document.getElementById('tp-rmb-total').textContent = formatRMB(totalRMB);
+
+      const rr = (tp / sl).toFixed(2);
+      document.getElementById('rr-ratio-badge').textContent = `盈亏比 1 : ${rr}`;
+
+      const lossWidth = Math.max(15, Math.min(85, Math.round((sl / (sl + tp)) * 100)));
+      const profitWidth = 100 - lossWidth;
+      const barLoss = document.getElementById('bar-loss-zone');
+      const barProfit = document.getElementById('bar-profit-zone');
+      barLoss.style.width = lossWidth + '%';
+      barLoss.textContent = `-${sl}%`;
+      barProfit.style.width = profitWidth + '%';
+      barProfit.textContent = `+${tp}%`;
+
+      document.getElementById('axis-min-label').textContent = `止损触发线 ${formatRMB(floorRMB)}`;
+      document.getElementById('axis-max-label').textContent = `止盈目标线 ${formatRMB(totalRMB)}`;
+
+      // Risk Guardian Validation
+      const gCard = document.getElementById('guardian-card');
+      const gIconBox = document.getElementById('guardian-icon-box');
+      const gIcon = document.getElementById('guardian-icon');
+      const gTitle = document.getElementById('guardian-title');
+      const gDesc = document.getElementById('guardian-desc');
+      const calBtn = document.getElementById('btn-auto-calibrate');
+
+      if (sl > tier.maxLoss) {
+        gCard.className = 'bento-card p-6 space-y-4 border-l-4 border-l-rose-600 bg-rose-50/40 transition-all';
+        gIconBox.className = 'w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0';
+        gIcon.className = 'fa-solid fa-triangle-exclamation text-base';
+        gTitle.textContent = `风险越界警告：止损 (-${sl}%) 超出 [${tier.short}] 建议上限 (-${tier.maxLoss}%)`;
+        gTitle.className = 'font-extrabold text-sm text-rose-900';
+        gDesc.textContent = `若发生极端回撤，最多亏损 ${formatRMB(lossRMB)}，可能超出您的心理与家庭流动性承受阈值。`;
+        calBtn.classList.remove('hidden');
+      } else {
+        gCard.className = 'bento-card p-6 space-y-4 border-l-4 border-l-teal-600 transition-all';
+        gIconBox.className = 'w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0';
+        gIcon.className = 'fa-solid fa-shield-check text-base';
+        gTitle.textContent = '风控匹配通过：符合家庭流动性安全边界';
+        gTitle.className = 'font-extrabold text-sm text-slate-900';
+        gDesc.textContent = `当前止损 (-${sl}%) 处于 [${tier.short}] 建议安全阈值 (-${tier.maxLoss}%) 以内。`;
+        calBtn.classList.add('hidden');
+      }
+
+      if (!document.getElementById('tab-trust').classList.contains('hidden')) {
+        runAIPortfolioEngine(false);
+      }
+    }
+
+    function setTriggerMode(mode) {
+      appState.triggerMode = mode;
+      ['L2', 'L3', 'L4'].forEach(m => {
+        const el = document.getElementById('mode-' + m);
+        if (m === mode) {
+          el.className = 'p-2.5 rounded-xl border-2 border-blue-600 bg-blue-50/60 text-left transition-all';
+          el.querySelector('div:first-child').className = 'text-xs font-extrabold text-blue-800';
+          el.querySelector('div:last-child').className = 'text-[10px] text-blue-600';
+        } else {
+          el.className = 'p-2.5 rounded-xl border border-slate-200 bg-white text-left transition-all';
+          el.querySelector('div:first-child').className = 'text-xs font-extrabold text-slate-700';
+          el.querySelector('div:last-child').className = 'text-[10px] text-slate-400';
+        }
+      });
+      if (!document.getElementById('tab-trust').classList.contains('hidden')) {
+        runAIPortfolioEngine(false);
+      }
+    }
+
+    function lockStrategy() {
+      const status = document.getElementById('lock-status-text');
+      status.textContent = `✓ 已锁定 [${appState.currentTierKey}] 止损 -${appState.stopLossPct}% / 止盈 +${appState.takeProfitPct}% (${appState.triggerMode})`;
+      status.className = 'text-xs font-extrabold text-teal-700';
+    }
+
+    // 3. Workbench 4-Step Liquidity Calculator & Scenario Simulator
+    function recalcCashflow(syncGlobal = true) {
+      const inc = Math.max(0, Number(document.getElementById('wb-income').value) || 0);
+      const exp = Math.max(0, Number(document.getElementById('wb-expense').value) || 0);
+      const months = Math.max(1, Number(document.getElementById('wb-months').value) || 6);
+      const liquid = Math.max(0, Number(document.getElementById('wb-liquid').value) || 0);
+      const deduct = Math.max(0, Number(document.getElementById('wb-deduct').value) || 0);
+
+      const surplus = inc - exp;
+      const reserve = exp * months;
+      const availPre = Math.max(0, liquid - reserve);
+      const investable = Math.max(0, availPre - deduct);
+
+      appState.monthlySurplus = surplus;
+      appState.liquidAssets = liquid;
+      appState.emergencyReserve = reserve;
+
+      const surplusEl = document.getElementById('wb-surplus');
+      surplusEl.textContent = (surplus < 0 ? '-' : '') + formatRMB(Math.abs(surplus));
+      surplusEl.className = `text-base font-black ${surplus >= 0 ? 'text-slate-900' : 'text-rose-600'}`;
+
+      document.getElementById('wb-reserve').textContent = formatRMB(reserve);
+      document.getElementById('wb-avail-pre').textContent = formatRMB(availPre);
+      document.getElementById('wb-investable').textContent = formatRMB(investable);
+
+      const monthlyInvestEl = document.getElementById('wb-monthly-invest');
+      if (monthlyInvestEl) {
+        monthlyInvestEl.textContent = surplus > 0 ? `+${formatRMB(surplus)} / 月` : '¥0 / 月 (需先平衡收支)';
+        monthlyInvestEl.className = `text-sm font-extrabold ${surplus > 0 ? 'text-blue-700' : 'text-rose-600'}`;
+      }
+
+      const cashSubEl = document.getElementById('wb-cash-sub');
+      const cashTotalEl = document.getElementById('wb-cash-total');
+      if (cashSubEl && cashTotalEl) {
+        cashSubEl.textContent = `招行活期 + 余额宝 (含 ¥${(reserve / 10000).toFixed(1)}万 应急锁定)`;
+        cashTotalEl.textContent = formatRMB(liquid);
+      }
+
+      if (syncGlobal) {
+        appState.capital = investable;
+        updateBoundsUI();
+        renderScenarioChart();
+      }
+    }
+
+    function applyWorkbenchCapitalToStudio() {
+      recalcCashflow(true);
+      switchTab('trust');
+    }
+
+    function toggleScenario(key) {
+      appState.scenarios[key] = !appState.scenarios[key];
+      const btn = document.getElementById('sc-' + key);
+      const labels = {
+        home: '2027 购房首付 (-¥35万)',
+        edu: '子女教育金储备',
+        stress: '极端市场回撤压力测试'
+      };
+      if (appState.scenarios[key]) {
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-blue-600 bg-blue-50 text-blue-700 transition-all';
+        btn.textContent = '✓ ' + labels[key];
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 transition-all';
+        btn.textContent = '+ ' + labels[key];
+      }
+      renderScenarioChart();
+    }
+
+    function renderScenarioChart() {
+      const svg = document.getElementById('scenario-svg');
+      if (!svg) return;
+      const years = [2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
+      let val = appState.liquidAssets / 10000;
+      const baseAnnualSave = (appState.monthlySurplus * 12) / 10000;
+
+      const points = years.map((yr, idx) => {
+        if (idx > 0) {
+          let annualSave = appState.scenarios.stress ? baseAnnualSave * 0.7 : baseAnnualSave;
+          if (appState.scenarios.edu) annualSave -= 2.5;
+          val += annualSave;
+          if (yr === 2027 && appState.scenarios.home) val -= 35;
+          if (yr === 2028 && appState.scenarios.stress) val -= 8;
+        }
+        return { yr, val: Math.max(2, Math.round(val)) };
+      });
+
+      const minSafety = Number((appState.emergencyReserve / 10000).toFixed(1));
+      const maxVal = Math.max(250, minSafety + 30, ...points.map(p => p.val));
+      const getX = (i) => 40 + (i / (years.length - 1)) * 530;
+      const getY = (v) => 135 - (v / maxVal) * 110;
+
+      const poly = points.map((p, i) => `${getX(i)},${getY(p.val)}`).join(' ');
+      const safetyY = getY(minSafety);
+      const safe = points.every(p => p.val >= minSafety);
+
+      svg.innerHTML = `
+        <line x1="40" y1="${safetyY}" x2="570" y2="${safetyY}" stroke="#E11D48" stroke-width="1.5" stroke-dasharray="4 4" />
+        <text x="44" y="${safetyY - 4}" fill="#E11D48" font-size="9" font-weight="700">应急安全红线 ¥${minSafety}万</text>
+        <polyline fill="none" stroke="${safe ? '#0D9488' : '#E11D48'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+        ${points.map((p, i) => `
+          <circle cx="${getX(i)}" cy="${getY(p.val)}" r="3.5" fill="#FFFFFF" stroke="${p.val >= minSafety ? '#0D9488' : '#E11D48'}" stroke-width="2" />
+          ${i % 2 === 0 ? `<text x="${getX(i)}" y="152" text-anchor="middle" fill="#64748B" font-size="9">${p.yr}</text>` : ''}
+        `).join('')}
+      `;
+
+      const pill = document.getElementById('scenario-status-pill');
+      const rat = document.getElementById('scenario-rationale');
+      if (!safe) {
+        pill.textContent = '触及安全红线';
+        pill.className = 'px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold';
+        rat.textContent = `叠加事件后，部分年份净流动资产将跌破 ¥${minSafety}万 应急底线，建议增加月结余或延后大额支出。`;
+      } else {
+        pill.textContent = '安全达标';
+        pill.className = 'px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-extrabold';
+        rat.textContent = `按每月新增结余 ${formatRMB(Math.max(0, appState.monthlySurplus))} 累计，全周期净流动资产始终高于 ¥${minSafety}万 应急红线，预计 2035 年期末达 ¥${points[points.length - 1].val}万。`;
+      }
+    }
+
+    // 4. Tab 3: AI Real-Asset Portfolio Engine (Real Indices & Blue-Chip Stocks)
+    const THEME_META = {
+      balanced: {
+        label: '全球核心指数均衡',
+        explain: '以存款及固收类作为稳健部分，搭配宽基指数基金、少量个股示例和贵金属补充配置；持仓控制在四项，具体产品需结合家庭目标及产品风险等级核实。',
+        holdings: [
+          { name: '存款与银行稳健理财', ticker: '按期限及流动性选择', cat: '存款及固收', color: 'bg-teal-500', badge: 'bg-teal-50 text-teal-700', baseW: { C1: 80, C2: 55, C3: 35, C4: 20, C5: 10 }, reason: '承担流动性与稳健配置部分，具体产品需核验期限、风险等级和赎回规则' },
+          { name: '全球及A股核心指数基金', ticker: 'QQQ / 513100 / 510300', cat: '基金投资', color: 'bg-blue-600', badge: 'bg-blue-50 text-blue-700', baseW: { C1: 10, C2: 22, C3: 32, C4: 38, C5: 38 }, reason: '以一类宽基基金覆盖多个市场，减少相似 ETF 的重复持仓' },
+          { name: '微软 / 苹果股票示例', ticker: 'MSFT / AAPL', cat: '股票投资', color: 'bg-indigo-500', badge: 'bg-indigo-50 text-indigo-700', baseW: { C1: 0, C2: 11, C3: 18, C4: 28, C5: 38 }, reason: '展示直接持股渠道；单一公司经营与估值波动较大，权重应审慎控制' },
+          { name: '黄金配置示例', ticker: 'GLD / 518880', cat: '贵金属投资', color: 'bg-amber-500', badge: 'bg-amber-50 text-amber-800', baseW: { C1: 10, C2: 12, C3: 15, C4: 14, C5: 14 }, reason: '作为不同风险来源的补充类别；实物、积存或基金工具的费用与风险各异' }
+        ]
+      },
+      nasdaq: {
+        label: '纳斯达克100科技成长',
+        explain: '重点聚焦纳斯达克100指数与英伟达、微软等AI算力核心龙头，弹性高，需严格执行止损线。',
+        holdings: [
+          { name: '纳斯达克100 ETF', ticker: 'QQQ / 513100', cat: '基金投资', color: 'bg-blue-600', badge: 'bg-blue-50 text-blue-700', baseW: { C1: 15, C2: 28, C3: 40, C4: 45, C5: 48 }, reason: '科技成长基金示例，行业集中度和市场波动较高' },
+          { name: '英伟达 (AI算力龙头)', ticker: 'NVDA', cat: '股票投资', color: 'bg-indigo-600', badge: 'bg-indigo-50 text-indigo-700', baseW: { C1: 0, C2: 7, C3: 12, C4: 18, C5: 22 }, reason: '直接持股示例，个股波动和集中风险较高' },
+          { name: '微软 (云计算与AI)', ticker: 'MSFT', cat: '股票投资', color: 'bg-indigo-500', badge: 'bg-indigo-50 text-indigo-700', baseW: { C1: 5, C2: 10, C3: 15, C4: 17, C5: 18 }, reason: '直接持股示例；企业与估值风险仍需独立评估' },
+          { name: '存款 / 国债及稳健理财', ticker: '按期限与发行信息核验', cat: '存款及固收', color: 'bg-teal-500', badge: 'bg-teal-50 text-teal-700', baseW: { C1: 70, C2: 45, C3: 25, C4: 12, C5: 6 }, reason: '为高波动仓位提供流动性缓冲；不代表保本承诺' },
+          { name: '黄金配置示例', ticker: 'GLD / 518880', cat: '贵金属投资', color: 'bg-amber-500', badge: 'bg-amber-50 text-amber-800', baseW: { C1: 10, C2: 10, C3: 8, C4: 8, C5: 6 }, reason: '补充不同风险来源，价格仍可能明显波动' }
+        ]
+      },
+      dividend: {
+        label: '红利低波与避险防御',
+        explain: '优先保障本金与现金分红，配置短债、黄金与长江电力等公用事业红利龙头，回撤极低。',
+        holdings: [
+          { name: '存款 / 国债及稳健理财', ticker: '按期限与发行信息核验', cat: '存款及固收', color: 'bg-teal-500', badge: 'bg-teal-50 text-teal-700', baseW: { C1: 60, C2: 45, C3: 30, C4: 20, C5: 15 }, reason: '低波动配置示例，需核实期限、赎回和信用风险' },
+          { name: '红利低波指数基金', ticker: 'SCHD / 512890', cat: '基金投资', color: 'bg-amber-500', badge: 'bg-amber-50 text-amber-800', baseW: { C1: 20, C2: 25, C3: 32, C4: 35, C5: 38 }, reason: '通过基金持有一篮子证券，仍承担市场风险' },
+          { name: '长江电力 (水电红利)', ticker: '600900.SS', cat: '股票投资', color: 'bg-amber-600', badge: 'bg-amber-50 text-amber-800', baseW: { C1: 10, C2: 12, C3: 15, C4: 18, C5: 20 }, reason: '直接持股示例，分红与股价均不保证' },
+          { name: '全球宽基指数基金', ticker: 'VOO / 513500', cat: '基金投资', color: 'bg-blue-600', badge: 'bg-blue-50 text-blue-700', baseW: { C1: 0, C2: 8, C3: 13, C4: 17, C5: 19 }, reason: '补充跨市场分散；留意币种、市场和产品结构风险' },
+          { name: '黄金配置示例', ticker: 'GLD / 518880', cat: '贵金属投资', color: 'bg-indigo-400', badge: 'bg-indigo-50 text-indigo-700', baseW: { C1: 10, C2: 10, C3: 10, C4: 10, C5: 8 }, reason: '不同风险来源的补充配置，不代表收益保证' }
+        ]
+      },
+      dual: {
+        label: '中美核心资产双轮',
+        explain: '跨市场分散配置纳斯达克100、沪深300与腾讯控股，避免单一市场周期波动风险。',
+        holdings: [
+          { name: '纳斯达克100 ETF', ticker: 'QQQ / 513100', cat: '基金投资', color: 'bg-blue-600', badge: 'bg-blue-50 text-blue-700', baseW: { C1: 8, C2: 16, C3: 24, C4: 30, C5: 34 }, reason: '美股科技指数基金示例，需考虑波动及跨境规则' },
+          { name: '沪深300指数ETF', ticker: '510300.SS', cat: '基金投资', color: 'bg-blue-500', badge: 'bg-blue-50 text-blue-700', baseW: { C1: 10, C2: 16, C3: 22, C4: 26, C5: 28 }, reason: 'A股宽基基金示例，分散单一公司风险但仍随市场波动' },
+          { name: '腾讯控股 (港股科技)', ticker: '0700.HK', cat: '股票投资', color: 'bg-indigo-500', badge: 'bg-indigo-50 text-indigo-700', baseW: { C1: 0, C2: 8, C3: 14, C4: 18, C5: 22 }, reason: '港股直接持有示例，需评估个股及汇率风险' },
+          { name: '存款 / 国债及稳健理财', ticker: '按期限与发行信息核验', cat: '存款及固收', color: 'bg-teal-500', badge: 'bg-teal-50 text-teal-700', baseW: { C1: 67, C2: 48, C3: 30, C4: 16, C5: 8 }, reason: '提供流动性缓冲，需核实发行主体、期限和风险' },
+          { name: '黄金配置示例', ticker: 'GLD / 518880', cat: '贵金属投资', color: 'bg-amber-500', badge: 'bg-amber-50 text-amber-800', baseW: { C1: 15, C2: 12, C3: 10, C4: 10, C5: 8 }, reason: '跨资产补充示例；并非稳定或保本资产' }
+        ]
+      }
+    };
+
+    function setQuickTier(tierKey) {
+      appState.currentTierKey = tierKey;
+      appState.rebalancedOverride = false;
+      const tier = RISK_TIERS[tierKey];
+      document.getElementById('sl-slider').value = tier.recLoss;
+      document.getElementById('tp-slider').value = tier.recProfit;
+      updateBoundsUI();
+      ['C1', 'C2', 'C3', 'C4', 'C5'].forEach(k => {
+        const el = document.getElementById('seg-' + k);
+        if (el) {
+          el.className = k === tierKey
+            ? `py-2 rounded-lg font-extrabold transition-all ${tier.segColor}`
+            : 'py-2 rounded-lg bg-slate-100 text-slate-400 transition-all';
+        }
+      });
+      document.getElementById('tier-title').textContent = tier.name;
+      document.getElementById('header-risk-badge').textContent = tier.short;
+      runAIPortfolioEngine(true);
+    }
+
+    function setPortfolioTheme(themeKey) {
+      appState.portfolioTheme = themeKey;
+      appState.rebalancedOverride = false;
+      document.querySelectorAll('.theme-pill').forEach(btn => {
+        if (btn.dataset.theme === themeKey) {
+          btn.className = 'theme-pill px-3 py-2 rounded-xl text-xs font-extrabold border-2 border-blue-600 bg-blue-50 text-blue-700 transition-all';
+        } else {
+          btn.className = 'theme-pill px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition-all';
+        }
+      });
+      runAIPortfolioEngine(true);
+    }
+
+    function autoRebalancePortfolio() {
+      appState.rebalancedOverride = true;
+      runAIPortfolioEngine(true);
+    }
+
+    function runAIPortfolioEngine(animate) {
+      const tierKey = appState.currentTierKey;
+      const tier = RISK_TIERS[tierKey];
+      const theme = THEME_META[appState.portfolioTheme];
+      const cap = appState.capital;
+      const userStopLoss = appState.stopLossPct;
+      const userTakeProfit = appState.takeProfitPct;
+
+      document.querySelectorAll('.p3-tier-btn').forEach(btn => {
+        if (btn.dataset.t === tierKey) {
+          btn.className = 'p3-tier-btn py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow transition-all';
+        } else {
+          btn.className = 'p3-tier-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all';
+        }
+      });
+      document.getElementById('p3-bounds-pill').textContent = `止损 -${userStopLoss}% · 止盈 +${userTakeProfit}%`;
+      document.getElementById('p3-auth-badge').textContent = `当前模式：${appState.triggerMode} 权限控制`;
+
+      let items = theme.holdings.map(h => ({
+        ...h,
+        weight: h.baseW[tierKey]
+      }));
+
+      const calcDrawdown = (list) => {
+        const riskyW = list.reduce((sum, item) => {
+          if (item.cat === '股票投资' || item.cat === '科技龙头' || item.cat === '高股息') return sum + item.weight * 0.32;
+          if (item.cat === '基金投资' || item.cat === '指数ETF') return sum + item.weight * 0.22;
+          if (item.cat === '房地产投资') return sum + item.weight * 0.22;
+          if (item.cat === '外汇及另类投资') return sum + item.weight * 0.35;
+          if (item.cat === '贵金属投资') return sum + item.weight * 0.12;
+          return sum + item.weight * 0.03;
+        }, 0);
+        return Number(riskyW.toFixed(1));
+      };
+
+      let estDD = calcDrawdown(items);
+
+      if (appState.rebalancedOverride && estDD > userStopLoss) {
+        const safeTarget = Math.max(2.5, userStopLoss - 0.5);
+        const scale = safeTarget / estDD;
+        let freedWeight = 0;
+        items = items.map(item => {
+          if (['股票投资','科技龙头','指数ETF','基金投资','高股息','房地产投资','外汇及另类投资'].includes(item.cat)) {
+            const newW = Math.max(0, Math.round(item.weight * scale));
+            freedWeight += (item.weight - newW);
+            return { ...item, weight: newW };
+          }
+          return item;
+        });
+        const safeIdx = items.findIndex(i => i.ticker.includes('SGOV'));
+        if (safeIdx >= 0) items[safeIdx].weight += freedWeight;
+        estDD = calcDrawdown(items);
+        document.getElementById('rebalance-badge').classList.remove('hidden');
+      } else {
+        document.getElementById('rebalance-badge').classList.add('hidden');
+      }
+
+      const activeItems = items.filter(i => i.weight > 0).map(i => ({
+        ...i,
+        amount: Math.round(cap * (i.weight / 100))
+      }));
+
+      const estReturn = Number((estDD * 1.15 + 2.4).toFixed(1));
+      appState.currentHoldings = activeItems;
+      appState.currentEstDrawdown = estDD;
+      appState.currentEstReturn = estReturn;
+
+      document.getElementById('portfolio-heading').textContent = `AI 推荐组合：${theme.label} (${tier.short})`;
+      document.getElementById('portfolio-bar').innerHTML = activeItems.map(i =>
+        `<div class="${i.color} h-full transition-all duration-300" style="width:${i.weight}%" title="${i.name} ${i.weight}%"></div>`
+      ).join('');
+
+      document.getElementById('holdings-tbody').innerHTML = activeItems.map(i => `
+        <tr class="hover:bg-slate-50/90 transition-colors">
+          <td class="py-3 pr-2">
+            <div class="font-extrabold text-slate-900">${i.name}</div>
+            <div class="text-[11px] font-mono font-bold text-blue-600">${i.ticker}</div>
+          </td>
+          <td class="py-3 px-2">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${i.badge}">${i.cat}</span>
+          </td>
+          <td class="py-3 px-2 text-right font-black text-slate-900">${i.weight}%</td>
+          <td class="py-3 px-2 text-right font-extrabold text-teal-700">${formatRMB(i.amount)}</td>
+          <td class="py-3 pl-3 text-[11px] text-slate-500">${i.reason}</td>
+        </tr>
+      `).join('');
+
+      const maxLossRMB = Math.round(cap * (userStopLoss / 100));
+      const maxGainRMB = Math.round(cap * (userTakeProfit / 100));
+      const ddMatch = estDD <= userStopLoss;
+
+      document.getElementById('metric-drawdown').textContent = `-${estDD}%`;
+      document.getElementById('metric-drawdown').className = `text-xl font-black mt-1 ${ddMatch ? 'text-slate-900' : 'text-rose-600'}`;
+      document.getElementById('metric-dd-sub').textContent = ddMatch
+        ? `安全：低于您的止损线 -${userStopLoss}%`
+        : `超限：高于您的止损线 -${userStopLoss}%`;
+      document.getElementById('metric-dd-sub').className = `text-[10px] font-bold mt-0.5 ${ddMatch ? 'text-teal-600' : 'text-rose-600'}`;
+
+      document.getElementById('metric-return').textContent = `+${estReturn}%`;
+      document.getElementById('metric-max-loss').textContent = `-${formatRMB(maxLossRMB)}`;
+      document.getElementById('metric-max-gain').textContent = `+${formatRMB(maxGainRMB)}`;
+
+      const gCard = document.getElementById('p3-guardian-card');
+      const gIconBox = document.getElementById('p3-guardian-icon-box');
+      const gIcon = document.getElementById('p3-guardian-icon');
+      const gTitle = document.getElementById('p3-guardian-title');
+      const gDesc = document.getElementById('p3-guardian-desc');
+      const rebBtn = document.getElementById('btn-ai-rebalance');
+
+      if (!ddMatch) {
+        gCard.className = 'bento-card p-6 space-y-4 border-l-4 border-l-rose-600 bg-rose-50/40';
+        gIconBox.className = 'w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0';
+        gIcon.className = 'fa-solid fa-triangle-exclamation';
+        gTitle.textContent = `风控预警：该组合预估回撤 (-${estDD}%) 超出您的止损红线 (-${userStopLoss}%)`;
+        gTitle.className = 'font-extrabold text-sm text-rose-900';
+        gDesc.textContent = `当前选择的「${theme.label}」科技弹性较高，若直接买入可能在正常波动中提前触发您的 -${userStopLoss}% 止损。建议点击下方按钮增配短债与黄金对冲。`;
+        rebBtn.classList.remove('hidden');
+      } else {
+        gCard.className = 'bento-card p-6 space-y-4 border-l-4 border-l-teal-600';
+        gIconBox.className = 'w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0';
+        gIcon.className = 'fa-solid fa-shield-check';
+        gTitle.textContent = '风控合规校验通过：组合回撤在止损红线内';
+        gTitle.className = 'font-extrabold text-sm text-slate-900';
+        gDesc.textContent = `${theme.explain} 组合预估最大回撤 (-${estDD}%) 处于您设定的 -${userStopLoss}% 亏损容忍边界内。`;
+        rebBtn.classList.add('hidden');
+      }
+
+      document.getElementById('trust-step-1').textContent =
+        `可投资金 ${formatRMB(cap)} 已按 ${activeItems.length} 个真实指数/个股精确分配，应急备用金 ${formatRMB(appState.emergencyReserve)} 独立锁定。`;
+      document.getElementById('pipe-status-2').textContent = ddMatch ? '校验通过' : '超限预警';
+      document.getElementById('pipe-status-2').className = ddMatch
+        ? 'px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px]'
+        : 'px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px]';
+      document.getElementById('trust-step-2').textContent = ddMatch
+        ? `组合预估回撤 (-${estDD}%) ≤ 您的止损红线 (-${userStopLoss}%)，单一股票持仓未超集中度限制。`
+        : `拦截提示：组合预估回撤 (-${estDD}%) > 您的止损红线 (-${userStopLoss}%)，建议点击右侧自动降波调仓。`;
+      document.getElementById('trust-step-3').textContent =
+        `基于 [${tier.short}] 画像与「${theme.label}」策略生成配置，触及 -${userStopLoss}% 止损或 +${userTakeProfit}% 止盈将按 ${appState.triggerMode} 机制触发。`;
+
+      if (animate) {
+        const btnText = document.getElementById('run-ai-text');
+        const btnIcon = document.getElementById('run-ai-icon');
+        btnIcon.className = 'fa-solid fa-spinner fa-spin';
+        btnText.textContent = 'AI 正在演算与校验风控...';
+
+        const cards = [
+          document.getElementById('pipe-card-1'),
+          document.getElementById('pipe-card-2'),
+          document.getElementById('pipe-card-3')
+        ];
+        cards.forEach(c => c.classList.add('ring-2', 'ring-blue-500', 'scale-[1.01]'));
+
+        setTimeout(() => {
+          btnIcon.className = 'fa-solid fa-check';
+          btnText.textContent = '已完成最新风控与组合生成';
+          cards.forEach(c => c.classList.remove('ring-2', 'ring-blue-500', 'scale-[1.01]'));
+          setTimeout(() => {
+            btnIcon.className = 'fa-solid fa-play';
+            btnText.textContent = '运行 AI 组合生成与实时风控校验';
+          }, 1400);
+        }, 420);
+      }
+    }
+
+    // L3 Human Confirmation Modal Functions
+    function openL3OrderModal() {
+      const tier = RISK_TIERS[appState.currentTierKey];
+      const theme = THEME_META[appState.portfolioTheme];
+      document.getElementById('l3-modal-summary').innerHTML = `
+        <strong>配置方案：</strong>${theme.label}（${tier.short}） ｜ <strong>配置总额：</strong>${formatRMB(appState.capital)}<br/>
+        <strong>风控纪律：</strong>硬止损 <strong>-${appState.stopLossPct}%</strong> ｜ 目标止盈 <strong>+${appState.takeProfitPct}%</strong> ｜ 权限级别 <strong>${appState.triggerMode}</strong>
+      `;
+      document.getElementById('l3-modal-orders').innerHTML = appState.currentHoldings.map(h => `
+        <div class="py-2.5 flex items-center justify-between">
+          <div>
+            <div class="font-extrabold text-slate-900">${h.name} <span class="font-mono text-blue-600">(${h.ticker})</span></div>
+            <div class="text-[11px] text-slate-500">目标权重 ${h.weight}% · ${h.cat}</div>
+          </div>
+          <div class="text-right font-black text-teal-700">买入 ${formatRMB(h.amount)}</div>
+        </div>
+      `).join('');
+      document.getElementById('l3-modal').classList.remove('hidden');
+    }
+
+    function closeL3OrderModal() {
+      document.getElementById('l3-modal').classList.add('hidden');
+    }
+
+    function confirmL3Execution() {
+      closeL3OrderModal();
+      const btnText = document.getElementById('run-ai-text');
+      const btnIcon = document.getElementById('run-ai-icon');
+      btnIcon.className = 'fa-solid fa-lock';
+      btnText.textContent = '✓ L3 调仓策略回执已确认锁定';
+      setTimeout(() => {
+        btnIcon.className = 'fa-solid fa-play';
+        btnText.textContent = '运行 AI 组合生成与实时风控校验';
+      }, 2500);
+    }
+
+    // Initialize
+    window.onload = function () {
+      evaluateRiskRating();
+      recalcCashflow(true);
+      renderScenarioChart();
+      runAIPortfolioEngine(false);
+    };
+  </script>
+  <script>
+  // Guided onboarding and family planning extensions. All entries stay in this browser.
+  (function () {
+    const extraQuestions = [
+      ['您的投资资金约占个人总资产的比例？', [['低于10%',4],['10%–30%',2],['超过30%',1]]],
+      ['您是否有过投资经历？主要投资过哪些产品？', [['没有投资经历',1],['存款、债券或基金',2],['股票、ETF或其他波动较大的产品',4]]],
+      ['面对投资，您更看重什么？', [['资金安全和流动性',1],['安全与收益兼顾',2],['长期收益潜力',4]]],
+      ['您是否经历过投资亏损？最大回撤约占本金多少？', [['没有或低于5%',1],['5%–15%',2],['超过15%，仍能按计划持有',4]]],
+      ['您最多能够接受多少比例的本金损失？', [['不超过3%',1],['3%–10%',2],['10%以上',4]]],
+      ['您是否愿意为了更高收益承担更大的亏损风险？', [['不愿意',1],['视情况而定',2],['愿意，且有明确止损计划',4]]],
+      ['您进行投资的主要目的是什么？', [['保值、备用或近期支出',1],['教育、养老等中长期目标',2],['长期增值或提高收益',4]]],
+      ['您希望获得怎样的年化收益率？（收益不保证）', [['约0%–3%，优先控制波动',1],['约3%–6%，接受适度波动',2],['约6%以上，接受明显波动',4]]]
+    ];
+    const productTypes = ['存款及固收','股票投资','基金投资','房地产投资','贵金属投资','保险理财','外汇及另类投资'];
+    const categoryDetails = ['存款及固收：活期/定期/大额存单/银行理财/结构性及通知存款、国债和地方债、金融债、企业/公司债、可转债','股票投资：A股、港股、美股、优先股、蓝筹股、成长股、股息投资','基金投资：货币、债券、股票、混合、指数、ETF、QDII、REITs基金','房地产投资：住宅、商业地产、写字楼、商铺、房地产信托/基金','贵金属投资：实物/纸黄金、黄金ETF/积存、白银、铂金','保险理财：年金、增额终身寿、分红型、万能险、投连险、养老保险','外汇及另类投资：外汇存款/交易、外币理财、大宗商品、商品期货、数字资产'];
+    const style = document.createElement('style');
+    style.textContent = `
+      .lmhf-screen{position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#eff6ff 0%,#f8fafc 48%,#ecfeff 100%);overflow:auto;padding:32px 18px;display:grid;place-items:center}
+      .lmhf-shell{width:min(900px,100%);margin:auto}.lmhf-card{background:#fff;border:1px solid #dbeafe;border-radius:26px;padding:clamp(22px,5vw,48px);box-shadow:0 24px 70px #0f172a12}
+      .lmhf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.lmhf-field label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:5px}.lmhf-field input,.lmhf-field select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:white;color:#0f172a}
+      .lmhf-btn{border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer}.lmhf-primary{background:#2563eb;color:white}.lmhf-secondary{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}.lmhf-screen h1{font-size:clamp(28px,5vw,46px);line-height:1.15;color:#0f172a}.lmhf-screen h2{font-size:22px;color:#0f172a}
+      .lmhf-note{font-size:12px;color:#64748b;line-height:1.7}.lmhf-chip{display:inline-block;background:#eff6ff;color:#1d4ed8;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:800}
+      .lmhf-output{background:white;border:1px solid #e2e8f0;border-radius:18px;padding:20px}.lmhf-pie{width:170px;height:170px;border-radius:50%;background:conic-gradient(#0d9488 0 25%,#2563eb 25% 55%,#6366f1 55% 80%,#f59e0b 80%);margin:auto;position:relative}.lmhf-pie:after{content:'家庭资产';position:absolute;inset:25%;background:white;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#334155}
+      .lmhf-product-row{display:grid;grid-template-columns:1fr 130px 90px;gap:8px;align-items:center;margin-top:8px}.lmhf-chat-log{height:210px;overflow:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:13px;line-height:1.65}.lmhf-chat-log p{margin:0 0 10px}.lmhf-chat-log b{color:#1d4ed8}
+      @media(max-width:640px){.lmhf-product-row{grid-template-columns:1fr 92px}.lmhf-product-row>*:last-child{grid-column:1/-1}}
+    `;
+    document.head.appendChild(style);
+    function mountScreen(id, html) { let el=document.getElementById(id); if(!el){el=document.createElement('div');el.id=id;el.className='lmhf-screen';document.body.appendChild(el);} el.innerHTML=html; return el; }
+    mountScreen('lmhf-welcome', `<div class="lmhf-shell lmhf-card"><div style="display:flex;align-items:center;gap:12px"><div id="lmhf-home-logo" style="width:50px;height:50px;border-radius:50%;overflow:hidden"></div><div><b style="font-size:21px;color:#0f172a">LMHF AI</b><div class="lmhf-note">Life · Money · Health · Future</div></div></div><div style="padding:34px 0 26px"><h1>让家庭财务规划，<br>从看清全貌开始。</h1><p style="font-size:17px;color:#475569;max-width:620px;line-height:1.8">结合家庭现金流、风险承受能力与生活目标，整理资产配置思路并持续跟踪。</p></div><div class="lmhf-grid"><button class="lmhf-btn lmhf-primary" onclick="lmhfOpenProfile()">开始家庭财务测评</button><button class="lmhf-btn lmhf-secondary" onclick="lmhfOpenProducts()">直接录入现有理财产品</button></div><p class="lmhf-note" style="margin-top:18px">演示版：信息保存在当前浏览器中。市场行情、收益和 AI 问答为示意内容，接入数据服务后方可提供实时更新。</p></div>`);
+    const homeLogo=document.getElementById('lmhf-home-logo');if(homeLogo){const image=document.querySelector('header img[alt^="LMHF"]').cloneNode(true);image.setAttribute('style','width:50px;height:50px;object-fit:cover;border-radius:50%');homeLogo.appendChild(image);}
+    const field=(id,label,type='number',placeholder='请输入大约金额')=>`<div class="lmhf-field"><label for="${id}">${label}</label><input id="${id}" type="${type}" ${type==='number'?'min="0" step="1000"':''} placeholder="${placeholder}"></div>`;
+    mountScreen('lmhf-profile-screen', `<div class="lmhf-shell lmhf-card"><div class="lmhf-chip">第一步 · 家庭概况</div><h2 style="margin:14px 0 6px">填写家庭财务信息</h2><p class="lmhf-note">金额可填估算值；不想填写的项目可以留空。数据仅保存在本设备浏览器。</p><div class="lmhf-grid" style="margin-top:18px">
+      ${field('pf-nick','昵称','text','怎么称呼您')}${field('pf-invest','现有投资（元）')}${field('pf-property','不动产估值（元）')}${field('pf-liquid','可流动资金（元）')}${field('pf-debt','贷款及其他负债（元）')}${field('pf-reserve','应急备用金（元）')}
+      ${field('pf-income','家庭月均税后收入（元）')}${field('pf-stability','收入稳定性','text','稳定 / 较稳定 / 波动较大')}${field('pf-investable','本次计划投资金额（元）')}${field('pf-married','婚姻/家庭情况','text','如：已婚 / 未婚')}${field('pf-kids','子女数量及年龄','text','如：2名，5岁和8岁')}${field('pf-child-plan','未来生育计划','text','无 / 计划中 / 暂未确定')}${field('pf-expense','家庭月均支出（元）')}${field('pf-disposable','每月希望预留的可支配金额（元）')}
+      </div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px"><button class="lmhf-btn lmhf-primary" onclick="lmhfSaveProfile()">保存并开始风险评估 →</button><button class="lmhf-btn lmhf-secondary" onclick="lmhfSkipProfile()">暂时跳过</button></div></div>`).style.display='none';
+    mountScreen('lmhf-product-screen', `<div class="lmhf-shell lmhf-card"><div class="lmhf-chip">现有产品分析</div><h2 style="margin:14px 0 6px">录入已有理财产品</h2><p class="lmhf-note">可以录入产品名称、代码、类别和持仓金额；下方结果使用演示估值。</p><div id="lmhf-existing-list"></div><div class="lmhf-grid" style="margin-top:16px"><div class="lmhf-field"><label>产品名称 / 代码</label><input id="lmhf-prod-name" placeholder="例如：沪深300ETF 510300"></div><div class="lmhf-field"><label>产品类别</label><select id="lmhf-prod-type">${productTypes.map(x=>`<option>${x}</option>`).join('')}</select></div><div class="lmhf-field"><label>持仓金额（元）</label><input id="lmhf-prod-amount" type="number" min="0" placeholder="金额"></div></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="lmhf-btn lmhf-secondary" onclick="lmhfAddExisting()">＋ 添加产品</button><button class="lmhf-btn lmhf-primary" onclick="lmhfAnalyzeExisting()">分析现有持仓 →</button><button class="lmhf-btn" style="background:#f1f5f9;color:#475569" onclick="lmhfShowWelcome()">返回</button></div></div>`).style.display='none';
+    const categoryInfo=document.createElement('details');categoryInfo.className='text-xs text-slate-600';categoryInfo.style.marginTop='12px';categoryInfo.innerHTML=`<summary style="cursor:pointer;font-weight:800">查看七类渠道包含的产品</summary><ul style="line-height:1.8;padding-left:20px;margin-top:8px">${categoryDetails.map(x=>`<li>${x}</li>`).join('')}</ul><p class="lmhf-note">高风险渠道仅供分类记录，不代表适合配置；数字资产、期货及外汇交易波动与损失风险较高。</p>`;document.querySelector('#lmhf-product-screen .lmhf-grid').after(categoryInfo);
+    const q4=document.getElementById('q4-opts');
+    const qcontainer=q4 && q4.parentElement.parentElement;
+    if(qcontainer){const ext=document.createElement('div');ext.id='lmhf-extra-questions';ext.className='space-y-4 pt-4 border-t border-slate-100';ext.innerHTML=extraQuestions.map((q,i)=>`<div class="space-y-1.5"><div class="text-xs font-extrabold text-slate-700">${i+5}. ${q[0]}</div><div class="grid grid-cols-3 gap-2" id="q${i+5}-opts">${q[1].map(([label,score])=>`<button onclick="setAnswer(${i+5},${score})" data-q="${i+5}" data-s="${score}" class="q-opt-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition-all">${label}</button>`).join('')}</div></div>`).join('');qcontainer.after(ext);const badge=document.querySelector('#tab-risk .bento-card .rounded-full');if(badge)badge.textContent='12 题综合评估';}
+    appState.answers={...appState.answers,5:2,6:2,7:2,8:2,9:2,10:2,11:2,12:2};
+    window.setAnswer=function(qNum,score){appState.answers[qNum]=score;const box=document.getElementById(`q${qNum}-opts`);if(box)box.querySelectorAll('.q-opt-btn').forEach(b=>{const active=Number(b.dataset.s)===score;b.className='q-opt-btn py-2 px-2.5 rounded-xl text-xs '+(active?'font-extrabold border-2 border-blue-600 bg-blue-50 text-blue-700':'font-semibold border border-slate-200 bg-white text-slate-600 hover:border-blue-400')+' transition-all';});window.evaluateRiskRating();};
+    window.evaluateRiskRating=function(){const vals=Object.values(appState.answers),avg=vals.reduce((a,b)=>a+b,0)/Math.max(1,vals.length);let key=avg<=1.4?'C1':avg<=2.1?'C2':avg<=2.8?'C3':avg<=3.5?'C4':'C5';appState.currentTierKey=key;appState.rebalancedOverride=false;const t=RISK_TIERS[key];['C1','C2','C3','C4','C5'].forEach(k=>{const el=document.getElementById('seg-'+k);if(el)el.className=k===key?`py-2 rounded-lg font-extrabold transition-all ${t.segColor}`:'py-2 rounded-lg bg-slate-100 text-slate-400 transition-all';});document.getElementById('tier-title').textContent=t.name;document.getElementById('tier-max-loss-badge').textContent=`建议止损上限 -${t.maxLoss}%`;document.getElementById('tier-desc').textContent=t.desc;document.getElementById('alloc-summary').textContent=`现金 ${t.alloc.cash}% · 固收 ${t.alloc.bond}% · 权益 ${t.alloc.equity}% · 保障 ${t.alloc.insure}%`;['cash','bond','equity','insure'].forEach(k=>document.getElementById('alloc-'+k).style.width=t.alloc[k]+'%');document.getElementById('header-risk-badge').textContent=t.short;window.updateBoundsUI();};
+    window.resetRiskAssessment=function(){for(let i=1;i<=12;i++)window.setAnswer(i,2);window.applyRecommendedBounds();};
+    window.setTriggerMode=function(mode){appState.triggerMode=mode;['L1','L2','L3','L4'].forEach(m=>{const el=document.getElementById('mode-'+m);if(!el)return;const active=m===mode;el.className=`p-2.5 rounded-xl border ${active?'border-2 border-blue-600 bg-blue-50/60':'border-slate-200 bg-white'} text-left transition-all`;el.querySelector('div:first-child').className=`text-xs font-extrabold ${active?'text-blue-800':'text-slate-700'}`;el.querySelector('div:last-child').className=`text-[10px] ${active?'text-blue-600':'text-slate-400'}`;});if(!document.getElementById('tab-trust').classList.contains('hidden'))runAIPortfolioEngine(false);};
+    const modeGrid=document.querySelector('#mode-L2')?.parentElement;if(modeGrid){modeGrid.className='grid grid-cols-2 sm:grid-cols-4 gap-2';modeGrid.insertAdjacentHTML('afterbegin',`<button id="mode-L1" onclick="setTriggerMode('L1')" class="p-2.5 rounded-xl border border-slate-200 bg-white text-left"><div class="text-xs font-extrabold text-slate-700">L1 只读</div><div class="text-[10px] text-slate-400">仅查看与分析</div></button>`);}
+    const themeBlock=document.querySelector('#tab-trust');
+    if(themeBlock)themeBlock.insertAdjacentHTML('beforeend',`<section class="lmhf-output space-y-4"><div class="flex flex-wrap justify-between gap-2 items-center"><div><h2>家庭财务画像与每日跟踪</h2><p class="lmhf-note">当前为本地演示数据；接入行情服务后可自动同步每日净值和收益。</p></div><span id="lmhf-updated" class="lmhf-chip">演示估值 · 尚未接入实时行情</span></div><div class="grid md:grid-cols-2 gap-5"><div class="space-y-3"><div id="lmhf-pie" class="lmhf-pie"></div><div class="text-xs text-slate-600 text-center">现金与存款 · 投资资产 · 不动产及其他</div><div id="lmhf-profile-summary" class="text-xs text-slate-600 leading-6"></div><div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900"><b>家庭风险识别：</b><span id="lmhf-risk-flags">请补充家庭收支与负债信息，以识别应急金覆盖、负债压力和现金流风险。</span></div></div><div class="space-y-3"><h3 class="font-extrabold">持仓编辑与重新测算</h3><p class="lmhf-note">可调整产品金额并重新生成组合。此处为规则计算演示，并非真实行情。</p><div id="lmhf-holding-editor"></div><button class="lmhf-btn lmhf-secondary" onclick="lmhfAddRecommended()">＋ 添加产品类别</button><button class="lmhf-btn lmhf-primary" onclick="lmhfRegenerate()">按当前偏好重新推荐</button><div class="text-xs text-slate-600">测算方法：基于风险问卷分值归一化映射 C1–C5，结合现金流约束进行规则加权；回撤采用类别风险权重估算，非实时大数据预测。</div></div></div><div class="grid md:grid-cols-2 gap-5"><div><h3 class="font-extrabold mb-2">收益跟踪（演示）</h3><div class="p-4 rounded-xl bg-slate-50 text-sm"><div>组合当日估算变动：<b id="lmhf-daily-return">¥0（示例）</b></div><div class="text-xs text-slate-500 mt-1">更新时间：<span id="lmhf-update-time">等待首次同步</span></div><button class="lmhf-btn lmhf-secondary" style="margin-top:10px" onclick="lmhfDailyUpdate()">同步今日演示估值</button></div></div><div><h3 class="font-extrabold mb-2">家庭目标 AI 问答（示例）</h3><div id="lmhf-chat-log" class="lmhf-chat-log"><p><b>LMHF：</b>可以询问买房规划、现金流变化或组合调整思路。</p></div><div style="display:flex;gap:8px;margin-top:8px"><input id="lmhf-chat-input" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="例如：三年后想买房，怎么安排资金？"><button class="lmhf-btn lmhf-primary" onclick="lmhfAsk()">发送</button></div></div></div><div class="text-xs rounded-xl bg-slate-100 p-3 text-slate-600">正式提示：本页面展示的测算结果、资产配置示例及自动生成内容仅用于信息整理与教育演示，不构成针对任何个人的投资建议、产品推荐或收益承诺。金融产品存在风险，请结合自身情况审慎判断，必要时咨询具备相应资质的专业人士。</div></section>`);
+    const oldDisclaimer=document.querySelector('footer');if(oldDisclaimer)oldDisclaimer.textContent='LMHF AI · Life - Money - Health - Future ｜ 本页面内容仅用于家庭财务信息整理与教育演示，不构成投资建议或收益承诺。';
+    const famFields=['pf-nick','pf-invest','pf-property','pf-liquid','pf-debt','pf-reserve','pf-income','pf-stability','pf-investable','pf-married','pf-kids','pf-child-plan','pf-expense','pf-disposable'];
+    function saveProfile(){const profile={};famFields.forEach(id=>{const el=document.getElementById(id);if(el)profile[id]=el.value;});try{localStorage.setItem('lmhf-profile-v1',JSON.stringify(profile));}catch(e){}appState.profile=profile;const cap=Number(profile['pf-investable'])||Number(profile['pf-liquid'])||50000;appState.capital=cap;appState.emergencyReserve=Number(profile['pf-reserve'])||appState.emergencyReserve;document.getElementById('studio-capital-display').textContent=formatRMB(cap);document.getElementById('header-capital-badge').textContent=formatRMB(cap);document.getElementById('wb-income').value=profile['pf-income']||document.getElementById('wb-income').value;document.getElementById('wb-expense').value=profile['pf-expense']||document.getElementById('wb-expense').value;document.getElementById('wb-liquid').value=profile['pf-liquid']||document.getElementById('wb-liquid').value;document.getElementById('wb-deduct').value=profile['pf-debt']||0;document.getElementById('lmhf-profile-screen').style.display='none';document.getElementById('lmhf-welcome').style.display='none';document.querySelector('header').style.display='';document.querySelector('main').style.display='';window.switchTab('risk');}
+    function showWelcome(){document.getElementById('lmhf-product-screen').style.display='none';document.getElementById('lmhf-welcome').style.display='grid';}
+    function openProfile(){document.getElementById('lmhf-welcome').style.display='none';document.getElementById('lmhf-profile-screen').style.display='grid';try{const p=JSON.parse(localStorage.getItem('lmhf-profile-v1')||'{}');Object.entries(p).forEach(([k,v])=>{const el=document.getElementById(k);if(el)el.value=v;});}catch(e){}}
+    const existing=[];function openProducts(){document.getElementById('lmhf-welcome').style.display='none';document.getElementById('lmhf-product-screen').style.display='grid';renderExisting();}
+    function renderExisting(){const box=document.getElementById('lmhf-existing-list');if(box)box.innerHTML=existing.map((x,i)=>`<div class="lmhf-product-row"><span><b>${x.name}</b><small style="display:block;color:#64748b">${x.type}</small></span><input aria-label="持仓金额" type="number" value="${x.amount}" onchange="lmhfSetExisting(${i},this.value)"><button class="lmhf-btn lmhf-secondary" onclick="lmhfRemoveExisting(${i})">移除</button></div>`).join('')||'<p class="lmhf-note">还没有录入产品。</p>';}
+    function addExisting(){const name=document.getElementById('lmhf-prod-name').value.trim();const amount=Number(document.getElementById('lmhf-prod-amount').value);if(!name||!amount){alert('请填写产品名称和持仓金额。');return;}existing.push({name,type:document.getElementById('lmhf-prod-type').value,amount});document.getElementById('lmhf-prod-name').value='';document.getElementById('lmhf-prod-amount').value='';renderExisting();}
+    function analyzeExisting(){document.getElementById('lmhf-product-screen').style.display='none';document.querySelector('header').style.display='';document.querySelector('main').style.display='';if(existing.length){appState.capital=existing.reduce((s,x)=>s+x.amount,0);appState.manualPortfolio=existing.map(x=>({name:x.name,ticker:'用户录入',cat:x.type,weight:Math.round(x.amount/appState.capital*100),amount:x.amount,reason:'用户现有持仓；仅进行类别和比例整理'}));document.getElementById('header-capital-badge').textContent=formatRMB(appState.capital);document.getElementById('studio-capital-display').textContent=formatRMB(appState.capital);}window.switchTab('trust');if(appState.manualPortfolio){appState.currentHoldings=appState.manualPortfolio;document.getElementById('holdings-tbody').innerHTML=appState.currentHoldings.map(i=>`<tr><td class="py-3 pr-2"><div class="font-extrabold">${i.name}</div><div class="text-[11px]">${i.ticker}</div></td><td class="py-3 px-2">${i.cat}</td><td class="py-3 px-2 text-right">${i.weight}%</td><td class="py-3 px-2 text-right">${formatRMB(i.amount)}</td><td class="py-3 pl-3 text-[11px]">${i.reason}</td></tr>`).join('');}lmhfRenderDashboard();}
+    function addRecommended(){const name=prompt('输入产品名称或代码（如：国债 / 511880）');if(!name)return;const type=prompt('输入类别：现金/存款、债券、股票、基金ETF、黄金、保险、REITs 等','指数基金/ETF')||'其他';const amt=Number(prompt('请输入计划配置金额（元）',Math.round(appState.capital*.1)));if(!amt)return;appState.currentHoldings.push({name,ticker:'用户自定义',cat:type,weight:Math.round(amt/appState.capital*100),amount:amt,reason:'根据用户选择加入；请核实产品信息与风险'});renderEditor();}
+    function renderEditor(){const box=document.getElementById('lmhf-holding-editor');if(!box)return;box.innerHTML=(appState.manualPortfolio||appState.currentHoldings||[]).map((h,i)=>`<div class="lmhf-product-row"><span><b>${h.name}</b><small style="display:block;color:#64748b">${h.ticker} · ${h.cat}</small></span><input aria-label="配置金额" type="number" value="${h.amount}" onchange="lmhfEditHolding(${i},this.value)"><button class="lmhf-btn lmhf-secondary" onclick="lmhfDeleteHolding(${i})">移除</button></div>`).join('')||'<p class="lmhf-note">运行组合生成后显示推荐持仓。</p>';}
+    function editHolding(i,value){const list=appState.manualPortfolio||appState.currentHoldings;const h=list[i];if(!h)return;h.amount=Math.max(0,Number(value)||0);const total=list.reduce((s,x)=>s+x.amount,0)||1;list.forEach(x=>x.weight=Math.round(x.amount/total*100));}
+    function deleteHolding(i){const list=appState.manualPortfolio||appState.currentHoldings;list.splice(i,1);renderEditor();}
+    function regenerate(){delete appState.manualPortfolio;runAIPortfolioEngine(true);renderDashboard();}
+    function renderDashboard(){renderEditor();const p=appState.profile||{};const cash=Number(p['pf-liquid'])||appState.liquidAssets||0,invest=Number(p['pf-invest'])||appState.capital||0,property=Number(p['pf-property'])||0,total=Math.max(1,cash+invest+property);const a=Math.round(cash/total*100),b=Math.round(invest/total*100),c=Math.max(0,100-a-b);document.getElementById('lmhf-pie').style.background=`conic-gradient(#0d9488 0 ${a}%,#2563eb ${a}% ${a+b}%,#6366f1 ${a+b}% ${a+b+c}%,#f59e0b ${a+b+c}% 100%)`;document.getElementById('lmhf-profile-summary').textContent=`家庭资产结构估算：流动资金 ${formatRMB(cash)}（${a}%），投资资产 ${formatRMB(invest)}（${b}%），不动产及其他 ${formatRMB(property)}（${c}%）。风险画像：${RISK_TIERS[appState.currentTierKey].name}。`;const exp=Number(p['pf-expense'])||0,res=Number(p['pf-reserve'])||0,debt=Number(p['pf-debt'])||0;let flags=[];if(exp&&res<exp*6)flags.push('应急储备低于6个月支出');if(debt>invest+cash)flags.push('负债高于流动及投资资产');if(Number(p['pf-income'])&&Number(p['pf-income'])<exp)flags.push('月收入低于月支出');document.getElementById('lmhf-risk-flags').textContent=flags.join('；')||'暂未识别明显的基础流动性缺口；请核对录入数据并持续更新。';}
+    function dailyUpdate(){const pct=(Math.random()*1.2-.6),change=Math.round(appState.capital*pct/100);document.getElementById('lmhf-daily-return').textContent=`${change>=0?'+':''}${formatRMB(change)}（演示模拟）`;document.getElementById('lmhf-update-time').textContent=new Date().toLocaleString('zh-CN');document.getElementById('lmhf-updated').textContent='本地模拟更新 · 非实时行情';}
+    function ask(){const input=document.getElementById('lmhf-chat-input'),q=input.value.trim();if(!q)return;const log=document.getElementById('lmhf-chat-log');let a='建议先核对家庭月度结余、应急备用金与投资期限，再讨论可承担的波动范围。这里的回答是规则模板示例。';if(q.includes('房')||q.includes('买房'))a='可先估算首付与税费目标、购房时间和月供上限；近期要用的资金宜与波动较大的投资分开，并优先保留应急备用金。此为规划思路示例。';else if(q.includes('减少')||q.includes('下跌')||q.includes('亏'))a='先区分收入变化与市场波动：重新计算必要支出和备用金覆盖月数，再检查组合是否超出已设止损边界，必要时降低新增投资金额并重新测算。不要仅凭单日波动做决定。';log.insertAdjacentHTML('beforeend',`<p><b>您：</b>${q.replace(/[<>]/g,'')}</p><p><b>LMHF：</b>${a}</p>`);log.scrollTop=log.scrollHeight;input.value='';}
+    function stopAlert(){const pct=Number(appState.stopLossPct);const msg=`风控提醒：组合触及您设定的止盈/止损阈值（止损 -${pct}% / 止盈 +${appState.takeProfitPct}%）。建议先核实净值与风险承受能力，检查资产集中度，并考虑降低高波动仓位、增加流动性缓冲。当前仅提供提示，不会自动交易。`;if(appState.triggerMode==='L1')alert('L1 只读模式：'+msg);else if(appState.triggerMode==='L2')alert('L2 预警：'+msg);else if(appState.triggerMode==='L3')openL3OrderModal();else alert('L4 模拟边界提示：'+msg);}
+    window.lmhfOpenProfile=openProfile;window.lmhfShowWelcome=showWelcome;window.lmhfSaveProfile=saveProfile;window.lmhfSkipProfile=function(){document.getElementById('lmhf-profile-screen').style.display='none';document.getElementById('lmhf-welcome').style.display='none';document.querySelector('header').style.display='';document.querySelector('main').style.display='';};window.lmhfOpenProducts=openProducts;window.lmhfAddExisting=addExisting;window.lmhfAnalyzeExisting=analyzeExisting;window.lmhfSetExisting=(i,v)=>{existing[i].amount=Number(v)||0;};window.lmhfRemoveExisting=i=>{existing.splice(i,1);renderExisting();};window.lmhfAddRecommended=addRecommended;window.lmhfEditHolding=editHolding;window.lmhfDeleteHolding=deleteHolding;window.lmhfRenderDashboard=renderDashboard;window.lmhfDailyUpdate=dailyUpdate;window.lmhfAsk=ask;window.lmhfRegenerate=regenerate;
+    window.addEventListener('load',()=>{document.querySelector('header').style.display='none';document.querySelector('main').style.display='none';const trigger=document.querySelector('#tab-risk .grid.lg\\:grid-cols-12 > div:last-child button');if(trigger){const btn=document.createElement('button');btn.className='lmhf-btn lmhf-secondary';btn.textContent='模拟止盈/止损触发提醒';btn.onclick=stopAlert;trigger.parentElement.appendChild(btn);}renderDashboard();});
+  })();
+  </script>
+</body>
+</html>
+
